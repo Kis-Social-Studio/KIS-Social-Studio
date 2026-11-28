@@ -1,1 +1,1187 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KIS Social Studio</title><style>body{margin:0;background:#101722;color:white;font:18px system-ui}main{max-width:680px;margin:auto;padding:20px}h1{font-size:64px;color:#ffdf38;font-style:italic;margin:12px 0;text-shadow:4px 4px #d92739}header{border-bottom:5px solid #1688dc}nav{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}button{font:inherit;font-weight:bold;min-height:56px;padding:12px;border:2px solid #fff;border-radius:14px;background:#075da8;color:white;cursor:pointer}button:focus-visible{outline:4px solid #ffdf38;outline-offset:3px}nav button:nth-child(2){background:#a51d30}nav button:nth-child(3){background:#ffdf38;color:#111}section{margin-top:24px;padding:16px;border:1px solid #8295a9;border-radius:16px}label{display:block;margin:12px 0}input{font:inherit}body.large{font-size:23px}body.classic h1{font-style:normal;text-shadow:none}small{display:block;margin:16px 0} [hidden]{display:none!important}</style></head><body><main><header><h1>Kis ★</h1><p>Signature Kisangani Excellence</p><button id="settings">⚙ Paramètres</button></header><small>Prototype local — aucun compte ni échange réel.</small><nav aria-label="Modules"><button data-panel="social">👥 Kis Social</button><button data-panel="chat">💬 Kis Chat</button><button data-panel="moments">▣ Kis Moments</button><button data-panel="call">▸ Kis Call</button></nav><section id="panel" aria-live="polite"><h2 id="heading">Accueil</h2><p id="description">Choisissez un module.</p></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label><h3>Super Sécurité</h3><p>Protections à implémenter et vérifier.</p><h3>Kis Verified</h3><p>Identité, Confiance, Excellence — certifications non actives.</p><button id="close">Fermer les paramètres</button></section></main><script>'use strict';const modules={social:['Kis Social','Fil social et publications : service à connecter.'],chat:['Kis Chat','Messagerie, vidéo et messages éphémères : services à connecter.'],moments:['Kis Moments','Photos, vidéos et albums : service à connecter.'],call:['Kis Call','Appels vidéo et chat pendant les appels : services à connecter.']};const el=id=>document.getElementById(id);document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>{const m=modules[b.dataset.panel];el('heading').textContent=m[0];el('description').textContent=m[1];el('preferences').hidden=true;}));el('settings').addEventListener('click',()=>{el('preferences').hidden=false;el('large').focus()});el('close').addEventListener('click',()=>{el('preferences').hidden=true;el('settings').focus()});for(const id of ['large','classic'])el(id).addEventListener('change',()=>document.body.classList.toggle(id,el(id).checked));</script></body></html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KIS Social Studio</title><style>body{margin:0;background:#101722;color:white;font:18px system-ui}main,#native-lock{max-width:680px;margin:auto;padding:20px}h1{font-size:64px;color:#ffdf38;font-style:italic;margin:12px 0;text-shadow:4px 4px #d92739}header{border-bottom:5px solid #1688dc}nav{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}button{font:inherit;font-weight:bold;min-height:56px;padding:12px;border:2px solid #fff;border-radius:14px;background:#075da8;color:white;cursor:pointer}button:focus-visible{outline:4px solid #ffdf38;outline-offset:3px}nav button:nth-child(2){background:#a51d30}nav button:nth-child(3){background:#ffdf38;color:#111}section{margin-top:24px;padding:16px;border:1px solid #8295a9;border-radius:16px}label{display:block;margin:12px 0}input{font:inherit}body.large{font-size:23px}body.classic h1{font-style:normal;text-shadow:none}small{display:block;margin:16px 0} [hidden]{display:none!important}
+:root { color-scheme: dark; --bg:#101722; --text:#fff; --focus:#ffdf38; }
+body { background:var(--bg); color:var(--text); }
+input, textarea, select { max-width:100%; box-sizing:border-box; }
+textarea { display:block; width:100%; font:inherit; }
+form button, #account-session button { margin:.5rem .25rem .25rem 0; }
+#message-list { overflow-wrap:anywhere; }
+#message-list li { white-space:pre-wrap; }
+#moments-gallery img { display:block; max-width:100%; max-height:45vh; margin:.5rem 0; }
+#call-remote { display:block; max-width:100%; max-height:45vh; }
+body.light { color-scheme: light; --bg:#f7f9fc; --text:#101722; --focus:#174b99; }
+body.light h1 { color:#805000; text-shadow:none; }
+body.system { color-scheme: light dark; }
+@media (prefers-color-scheme: light) {
+  body.system h1 { color:#805000; text-shadow:none; }
+  body.system { --bg:#f7f9fc; --text:#101722; --focus:#174b99; }
+}
+button { border-color:currentColor; overflow-wrap:anywhere; }
+:focus-visible, button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+select { font:inherit; max-width:100%; }
+fieldset { min-width:0; margin:1rem 0; }
+#privacy-options label { display:flex; align-items:baseline; gap:.6rem; min-height:2rem; }
+details { margin-top:1rem; }
+details button { margin:.5rem .25rem 0 0; }
+@media (max-width:380px) { nav { grid-template-columns:1fr; } }
+</style></head><body><main><header><h1>Kis ★</h1><p>Signature Kisangani Excellence</p><button id="settings">⚙ Paramètres</button></header><small>La messagerie nécessite le serveur KIS et un contact approuvé.</small><nav aria-label="Modules"><button data-panel="social">👥 Kis Social</button><button data-panel="moments">▣ Kis Moments</button>
+<button data-panel="pulse">KIS Pulse</button>
+<button data-panel="video">KIS Vidéo</button>
+<button data-panel="flash">KIS Flash</button>
+<button data-panel="vibes">KIS Vibes</button>
+<button data-panel="discussions">KIS Discussions</button>
+<button data-panel="york">Kis York</button></nav>
+<details><summary>Entrées du prototype initial</summary><button data-panel="chat">💬 Kis Chat</button><button data-panel="call">▸ Kis Call</button></details><section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
+<label for="theme">Apparence</label>
+<select id="theme"><option value="system">Système</option><option value="light">Claire</option><option value="dark">Sombre</option></select>
+<fieldset>
+  <legend>Confidentialité des modules</legend>
+  <label for="privacy-mode">Mode commun aux huit modules</label>
+  <select id="privacy-mode" aria-describedby="privacy-help">
+    <option value="public">Public</option><option value="private">Privé</option><option value="ultra">Ultra privé</option>
+  </select>
+  <p id="privacy-help">Les restrictions du mode et le socle mineurs restent cochés. Les réglages sont associés au compte après connexion. Le verrouillage Face ID ou code se règle sur chaque appareil depuis la coque native.</p>
+  <div id="privacy-options"></div>
+  <p id="privacy-status" role="status"></p>
+</fieldset>
+<button id="device-lock-setting" type="button" hidden>Activer Face ID ou le code de cet appareil</button><p id="device-lock-status" role="status" hidden></p><h3>Super Sécurité</h3><p>Les comptes de prétest utilisent le même socle de protection. Les contacts doivent être approuvés avant tout échange.</p><h3>Kis Verified</h3><p>Identité, Confiance, Excellence — certifications non actives.</p><button id="close">Fermer les paramètres</button></section><section aria-labelledby="account-heading">
+  <h2 id="account-heading" tabindex="-1">Compte et messagerie</h2>
+  <p id="account-status" role="status"></p>
+  <form id="account-form">
+    <label for="handle">Identifiant</label>
+    <input id="handle" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="handle-help">
+    <p id="handle-help">3 à 24 lettres ASCII, chiffres ou tirets bas.</p>
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" required minlength="12" maxlength="256" autocomplete="current-password">
+    <button type="submit" value="login">Connexion</button>
+    <button type="submit" value="register">Créer un compte</button>
+  </form>
+  <div id="account-session" hidden>
+    <p>Compte connecté <strong id="account-name"></strong></p>
+    <button type="button" id="logout">Déconnexion</button>
+    <h3>Âge et consentements</h3>
+    <p id="age-status" role="status"></p>
+    <form id="consent-form">
+      <label><input id="consent-chat" type="checkbox"> Autoriser les échanges avec mes contacts approuvés</label>
+      <label><input id="consent-music" type="checkbox"> Autoriser l’envoi volontaire d’un extrait à Kis York</label>
+      <button type="submit">Enregistrer mes consentements</button>
+    </form>
+    <h3 id="discussions-heading" tabindex="-1">Messagerie entre contacts approuvés</h3>
+    <p id="message-notice" role="status"></p>
+    <button type="button" id="contacts-refresh">Actualiser les contacts</button>
+    <label for="peer">Contact</label>
+    <select id="peer"></select>
+    <button type="button" id="read-thread" disabled>Actualiser la conversation</button>
+    <button type="button" id="block-peer" disabled>Bloquer ce contact</button>
+    <button type="button" id="older-messages" hidden>Messages précédents</button>
+    <section aria-labelledby="call-heading">
+      <h4 id="call-heading" tabindex="-1">Appels audio et vidéo</h4>
+      <p id="call-status" role="status"></p>
+      <button id="call-audio" type="button" disabled>Lancer un appel audio</button>
+      <button id="call-video" type="button" disabled>Lancer un appel vidéo</button>
+      <button id="accept-call" type="button" hidden>Accepter l’appel</button>
+      <button id="decline-call" type="button" hidden>Refuser l’appel</button>
+      <button id="mute-call" type="button" aria-pressed="false" hidden>Couper le microphone</button>
+      <button id="pause-camera" type="button" aria-pressed="false" hidden>Couper la caméra</button>
+      <button id="end-call" type="button" hidden>Raccrocher</button>
+      <video id="call-remote" aria-label="Média reçu" controls playsinline hidden></video>
+    </section>
+    <ol id="message-list" aria-label="Messages"></ol>
+    <form id="send-form">
+      <label for="message-text">Message texte</label>
+      <textarea id="message-text" maxlength="2000" required disabled></textarea>
+      <button type="submit" id="send-message" disabled>Envoyer</button>
+    </form>
+  </div>
+</section>
+<section id="social-feed" aria-labelledby="social-heading" hidden>
+  <h2 id="social-heading" tabindex="-1">Publications KIS Social</h2>
+  <p id="social-status" role="status"></p>
+  <div id="social-session" hidden>
+    <form id="social-form">
+      <label for="social-text">Texte de la publication</label>
+      <textarea id="social-text" required maxlength="1000"></textarea>
+      <label for="social-audience">Audience</label>
+      <select id="social-audience">
+        <option value="self">Moi uniquement</option>
+        <option value="contacts">Mes contacts adultes approuvés</option>
+      </select>
+      <button type="submit">Enregistrer la publication</button>
+    </form>
+    <button id="social-refresh" type="button">Actualiser le fil</button>
+    <ol id="social-posts" aria-label="Publications"></ol>
+  </div>
+</section>
+<section id="personal-module" aria-labelledby="personal-heading" hidden>
+  <h2 id="personal-heading"></h2>
+  <p id="personal-status" role="status"></p>
+  <div id="pulse-tools" hidden>
+    <form id="pulse-form">
+      <label for="pulse-mood">Votre humeur</label>
+      <select id="pulse-mood"><option>Calme</option><option>En forme</option><option>Fatigué</option><option>Préoccupé</option></select>
+      <label for="pulse-note">Note personnelle</label>
+      <textarea id="pulse-note" maxlength="280"></textarea>
+      <button type="submit">Ajouter au journal de cette session</button>
+    </form>
+    <ol id="pulse-log" aria-label="Journal Pulse"></ol>
+  </div>
+  <div id="moments-tools" hidden>
+    <label for="moments-files">Choisir jusqu’à quatre photos de 8 Mo chacune</label>
+    <input id="moments-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+    <div id="moments-gallery" aria-label="Photos de cette session"></div>
+    <button id="moments-clear" type="button" hidden>Fermer les aperçus</button>
+  </div>
+  <div id="vibes-tools" hidden>
+    <label for="vibes-file">Choisir un fichier audio de 30 Mo maximum</label>
+    <input id="vibes-file" type="file" accept="audio/*">
+    <audio id="vibes-player" aria-label="Lecteur audio Vibes" controls preload="metadata" hidden></audio>
+  </div>
+  <div id="flash-tools" hidden>
+    <form id="flash-form">
+      <label for="flash-text">Brouillon privé éphémère</label>
+      <textarea id="flash-text" maxlength="280" required></textarea>
+      <label for="flash-duration">Durée de conservation</label>
+      <select id="flash-duration"><option value="60">1 minute</option><option value="300">5 minutes</option></select>
+      <button type="submit">Afficher mon Flash</button>
+    </form>
+    <p id="flash-preview" aria-label="Flash actif"></p>
+    <button id="flash-dismiss" type="button" hidden>Masquer ce Flash</button>
+  </div>
+</section>
+<section id="york-recognition" aria-labelledby="york-heading" hidden>
+<h2 id="york-heading" tabindex="-1">Reconnaissance Kis York</h2>
+<p>Vous pouvez enregistrer jusqu’à dix secondes de son. L’extrait est transmis au service Kis York après votre consentement. Ce studio ne conserve pas d’historique de recherche.</p>
+<button id="start-york" type="button" disabled>Reconnaître un morceau</button>
+<button id="cancel-york" type="button" hidden>Annuler l’enregistrement</button>
+<p id="york-status" role="status"></p>
+</section>
+</main>
+<section id="native-lock" aria-labelledby="lock-title" hidden>
+  <h1 id="lock-title">KIS verrouillé</h1>
+  <button id="unlock-device" type="button">Déverrouiller</button>
+  <p id="lock-status" role="status"></p>
+</section>
+<script>
+'use strict';
+
+const modules = {
+  social: ['Kis Social', 'Fil social et publications.'],
+  moments: ['Kis Moments', 'Galerie privée de cette session.'],
+  pulse: ['KIS Pulse', 'Journal de cette session.'],
+  video: ['KIS Vidéo', 'Appels audio et vidéo entre contacts adultes approuvés.'],
+  flash: ['KIS Flash', 'Brouillons privés à durée limitée.'],
+  vibes: ['KIS Vibes', 'Lecteur audio local.'],
+  discussions: ['KIS Discussions', 'Messagerie entre contacts approuvés.'],
+  york: ['Kis York', 'Reconnaissance musicale avec consentement et compte adulte attesté.'],
+  chat: ['Kis Chat', 'Messagerie, vidéo et messages éphémères : services à connecter.'],
+  call: ['Kis Call', 'Appels vidéo et chat pendant les appels : services à connecter.']
+};
+
+const options = {
+  profile: 'Masquer le profil aux inconnus.',
+  online: 'Masquer le statut en ligne.',
+  lastSeen: 'Masquer la dernière connexion.',
+  receipts: 'Masquer les confirmations de lecture.',
+  location: 'Masquer la localisation.',
+  invites: 'Empêcher les invitations d’inconnus.',
+  contacts: 'Masquer les abonnements et contacts.',
+  recommendations: 'Désactiver les recommandations du profil.',
+  notifications: 'Masquer le contenu des notifications.',
+  deviceLock: 'Verrouiller les modules par Face ID ou code.',
+  sharing: 'Limiter le partage des publications.',
+  musicHistory: 'Masquer l’historique musical.'
+};
+
+const minorBaseline = ['profile', 'location', 'invites', 'contacts', 'recommendations', 'sharing'];
+const requiredByMode = {
+  public: [],
+  private: ['online', 'lastSeen', 'notifications'],
+  ultra: Object.keys(options)
+};
+const modeNames = {public: 'Public', private: 'Privé', ultra: 'Ultra privé'};
+const storageKey = 'kis-studio-privacy-v1';
+const themes = ['system', 'light', 'dark'];
+const el = id => document.getElementById(id);
+
+function readSettings() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    if (stored && typeof stored.mode === 'string' && Object.hasOwn(modeNames, stored.mode)) {
+      const extra = Object.keys(options).filter(key =>
+        Array.isArray(stored.extra) && stored.extra.includes(key));
+      return {mode: stored.mode, extra, theme: themes.includes(stored.theme) ? stored.theme : 'system'};
+    }
+  } catch {
+    // Corrupt or blocked storage uses the same conservative defaults as a new session.
+  }
+  return {mode: 'private', extra: [], theme: 'system'};
+}
+
+const settings = readSettings();
+const optionControls = new Map();
+let currentModule = null;
+
+let savingPrivacy = false;
+
+async function savePrivacy() {
+  if (!signedIn) {
+    saveSettings();
+    return;
+  }
+  const version = authVersion;
+  const requested = [...settings.extra];
+  savingPrivacy = true;
+  el('privacy-mode').disabled = true;
+  renderPrivacy();
+  try {
+    const result = await api('privacy', 'PUT', {mode: settings.mode, requested});
+    if (version !== authVersion) return;
+    confirmedPrivacy = result;
+    if (currentModule === 'social') void refreshSocial();
+    settings.mode = result.mode;
+    settings.extra = result.requested;
+    el('privacy-status').textContent = 'Réglages du compte enregistrés.';
+  } catch {
+    if (version === authVersion && confirmedPrivacy) {
+      settings.mode = confirmedPrivacy.mode;
+      settings.extra = confirmedPrivacy.requested;
+      el('privacy-status').textContent = 'Enregistrement non confirmé. Derniers réglages connus affichés.';
+    }
+  } finally {
+    savingPrivacy = false;
+    el('privacy-mode').disabled = false;
+    renderPrivacy();
+  }
+}
+
+function saveSettings() {
+  try {
+    const local = signedIn ? {...readSettings(), theme: settings.theme} : settings;
+    localStorage.setItem(storageKey, JSON.stringify(local));
+    el('privacy-status').textContent = 'Préférences enregistrées sur cet appareil.';
+  } catch {
+    el('privacy-status').textContent = 'Préférences appliquées pour cette session. Stockage indisponible.';
+  }
+}
+
+function renderPrivacy() {
+  const mandatory = new Set([...minorBaseline, ...requiredByMode[settings.mode]]);
+  el('privacy-mode').value = settings.mode;
+  for (const [key, {input, reason}] of optionControls) {
+    input.checked = mandatory.has(key) || settings.extra.includes(key);
+    input.disabled = mandatory.has(key) || savingPrivacy;
+    reason.textContent = minorBaseline.includes(key) ? ' (socle mineurs)' :
+      mandatory.has(key) ? ' (requis par le mode)' : '';
+  }
+  el('module-mode').textContent = currentModule ? 'Mode sélectionné : ' + modeNames[settings.mode] : '';
+}
+
+for (const [key, text] of Object.entries(options)) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  const caption = document.createElement('span');
+  const reason = document.createElement('span');
+  input.type = 'checkbox';
+  input.name = key;
+  caption.append(text, reason);
+  label.append(input, caption);
+  el('privacy-options').append(label);
+  optionControls.set(key, {input, reason});
+  input.addEventListener('change', () => {
+    if (input.disabled) return;
+    settings.extra = settings.extra.filter(option => option !== key);
+    if (input.checked) settings.extra.push(key);
+    renderPrivacy();
+    void savePrivacy();
+  });
+}
+
+function renderTheme() {
+  document.body.classList.toggle('system', settings.theme === 'system');
+  document.body.classList.toggle('light', settings.theme === 'light');
+  el('theme').value = settings.theme;
+}
+
+el('privacy-mode').addEventListener('change', event => {
+  if (savingPrivacy || !Object.hasOwn(modeNames, event.target.value)) return;
+  settings.mode = event.target.value;
+  renderPrivacy();
+  void savePrivacy();
+});
+el('theme').addEventListener('change', event => {
+  if (!themes.includes(event.target.value)) return;
+  settings.theme = event.target.value;
+  renderTheme();
+  saveSettings();
+});
+
+document.querySelectorAll('[data-panel]').forEach(button => {
+  button.addEventListener('click', () => {
+    currentModule = button.dataset.panel;
+    showPersonalModule(currentModule);
+    renderModuleAction();
+    el('social-feed').hidden = currentModule !== 'social';
+    if (currentModule === 'social') void refreshSocial();
+    el('york-recognition').hidden = currentModule !== 'york';
+    if (currentModule !== 'york') cancelYork();
+    else if (signedIn) void act(el('start-york'), refreshSafety);
+    const [title, description] = modules[currentModule];
+    el('heading').textContent = title;
+    el('description').textContent = description;
+    el('preferences').hidden = true;
+    el('settings').setAttribute('aria-expanded', 'false');
+    renderPrivacy();
+    el('heading').focus();
+  });
+});
+
+el('settings').setAttribute('aria-controls', 'preferences');
+el('settings').setAttribute('aria-expanded', 'false');
+el('settings').addEventListener('click', () => {
+  el('preferences').hidden = false;
+  el('settings').setAttribute('aria-expanded', 'true');
+  el('large').focus();
+});
+el('close').addEventListener('click', () => {
+  el('preferences').hidden = true;
+  el('settings').setAttribute('aria-expanded', 'false');
+  el('settings').focus();
+});
+for (const id of ['large', 'classic']) {
+  el(id).addEventListener('change', () => document.body.classList.toggle(id, el(id).checked));
+}
+const accountStatus = el('account-status');
+let signedIn = false;
+let confirmedPrivacy = null;
+let authVersion = 0;
+let pendingMessage = null;
+let threadVersion = 0;
+
+async function api(path, method = 'GET', payload) {
+  const response = await fetch('/api/' + path, {
+    method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(10000),
+    ...(payload ? {headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)} : {})
+  });
+  if (!response.headers.get('content-type')?.startsWith('application/json')) {
+    throw Error('Le serveur KIS doit servir cette page pour activer les comptes.');
+  }
+  const result = await response.json();
+  if (!response.ok) {
+    if (response.status === 401 && signedIn) showAccount(null);
+    const error = Error(result.error);
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
+function showAccount(account) {
+  authVersion++;
+  pendingMessage = null;
+  threadVersion++;
+  signedIn = Boolean(account);
+  renderModuleAction();
+  confirmedPrivacy = account?.privacy ?? null;
+  messageCursor = null;
+  el('social-posts').replaceChildren();
+  el('social-text').value = '';
+  el('social-audience').value = 'self';
+  el('social-session').hidden = !signedIn;
+  if (!signedIn) el('social-status').textContent = 'Connectez-vous pour utiliser le fil.';
+  if (signedIn && currentModule === 'social') void refreshSocial();
+  el('message-notice').textContent = '';
+  cancelYork();
+  resetPersonalSession();
+  closeMedia();
+  pendingCall = null;
+  renderSafety(account?.safety);
+  el('account-form').hidden = signedIn;
+  el('account-session').hidden = !signedIn;
+  el('account-name').textContent = account?.handle ?? '';
+  el('message-list').replaceChildren();
+  el('peer').replaceChildren();
+  el('message-text').value = '';
+  if (account) {
+    settings.mode = account.privacy.mode;
+    settings.extra = account.privacy.requested;
+  } else {
+    const local = readSettings();
+    settings.mode = local.mode;
+    settings.extra = local.extra;
+  }
+  renderPrivacy();
+}
+
+async function refreshContacts() {
+  const version = authVersion;
+  const peers = await api('contacts');
+  if (version !== authVersion) return;
+  const select = el('peer');
+  const current = select.value;
+  select.replaceChildren(...peers.map(handle => new Option(handle, handle)));
+  if (peers.includes(current)) select.value = current;
+  for (const id of ['read-thread', 'block-peer', 'message-text', 'send-message']) {
+    el(id).disabled = peers.length === 0;
+  }
+  await loadThread();
+  void pollCalls();
+  void checkMessages();
+}
+
+async function loadThread(before) {
+  const version = ++threadVersion;
+  const peer = el('peer').value;
+  const list = el('message-list');
+  if (!before) {
+    list.replaceChildren();
+    el('message-notice').textContent = '';
+  }
+  el('older-messages').hidden = true;
+  if (!peer) return;
+  const query = new URLSearchParams({peer});
+  if (before) query.set('before', before);
+  const {messages, next} = await api('messages?' + query);
+  if (version !== threadVersion) return;
+  const items = messages.map(message => {
+    const item = document.createElement('li');
+    item.textContent = (message.mine ? 'Vous' : peer) + ' — ' + message.text;
+    if (!message.mine) {
+      const report = document.createElement('button');
+      report.type = 'button';
+      report.textContent = 'Signaler';
+      report.setAttribute('aria-label', 'Signaler le message ' + message.id);
+      report.addEventListener('click', () => act(report, async () => {
+        await api('report', 'POST', {message: message.id});
+        accountStatus.textContent = 'Signalement enregistré.';
+      }));
+      item.append(' ', report);
+    }
+    return item;
+  });
+  list.prepend(...items);
+  el('older-messages').hidden = !next;
+  el('older-messages').dataset.before = next ?? '';
+}
+
+async function act(control, operation) {
+  if (control.getAttribute('aria-busy') === 'true') return;
+  control.setAttribute('aria-busy', 'true');
+  try {
+    await operation();
+  } catch (error) {
+    accountStatus.textContent = error.message || 'Service KIS indisponible.';
+  } finally {
+    control.removeAttribute('aria-busy');
+  }
+}
+
+el('account-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const {submitter} = event;
+  const form = event.currentTarget;
+  void act(form, async () => {
+    const account = await api(submitter?.value === 'register' ? 'register' : 'login', 'POST', {
+      handle: el('handle').value, password: el('password').value
+    });
+    form.reset();
+    showAccount(account);
+    el('logout').focus();
+    accountStatus.textContent = 'Compte connecté.';
+    await refreshContacts();
+  });
+});
+el('logout').addEventListener('click', event => void act(event.currentTarget, async () => {
+  await endMedia('');
+  await api('logout', 'POST');
+  showAccount(null);
+  el('handle').focus();
+  accountStatus.textContent = 'Session fermée.';
+}));
+el('peer').addEventListener('change', event => void act(event.currentTarget, () => loadThread()));
+el('contacts-refresh').addEventListener('click', event => void act(event.currentTarget, async () => { await refreshSafety(); await refreshContacts(); }));
+el('read-thread').addEventListener('click', event => void act(event.currentTarget, () => loadThread()));
+el('older-messages').addEventListener('click', event => {
+  const button = event.currentTarget;
+  void act(button, () => loadThread(button.dataset.before));
+});
+el('send-form').addEventListener('submit', event => {
+  event.preventDefault();
+  void act(event.currentTarget, async () => {
+    const message = el('message-text');
+    const version = authVersion;
+    const peer = el('peer').value;
+    const text = message.value;
+    if (!pendingMessage || pendingMessage.peer !== peer || pendingMessage.text !== text) {
+      pendingMessage = {peer,text,requestId:crypto.randomUUID()};
+    }
+    const request = pendingMessage;
+    try {
+      await api('messages','POST',request);
+    } catch (error) {
+      if (version === authVersion) {
+        accountStatus.textContent = error.message + ' Le brouillon reste disponible pour réessayer.';
+      }
+      return;
+    }
+    if (version !== authVersion) return;
+    pendingMessage = null;
+    if (message.value === text && el('peer').value === peer) message.value = '';
+    accountStatus.textContent = 'Message envoyé.';
+    await loadThread();
+  });
+});
+el('block-peer').addEventListener('click', event => void act(event.currentTarget, async () => {
+  await api('block', 'POST', {peer: el('peer').value});
+  accountStatus.textContent = 'Contact bloqué.';
+  await refreshContacts();
+}));
+
+let musicAllowed = false;
+let capture = null;
+
+function renderSafety(safety) {
+  const labels = {unknown:'Âge en attente de vérification',minor:'Compte mineur attesté',adult:'Compte adulte attesté'};
+  el('age-status').textContent = safety ? labels[safety.age] : '';
+  el('age-status').dataset.group = safety?.age ?? 'unknown';
+  if (!safety?.communications && mediaCall) void endMedia('Appel arrêté : consentement retiré.');
+  el('consent-chat').disabled = !(safety?.age === 'adult' || safety?.guardian);
+  el('consent-chat').checked = Boolean(safety?.communications);
+  el('consent-music').disabled = safety?.age !== 'adult';
+  el('consent-music').checked = Boolean(safety?.music);
+  musicAllowed = safety?.age === 'adult' && safety.music && safety.musicAvailable;
+  if (!capture && !musicAllowed) {
+    el('york-status').textContent = !safety ? 'Connectez-vous pour utiliser Kis York.' :
+      safety.age !== 'adult' ? 'Reconnaissance réservée aux comptes adultes attestés.' :
+      !safety.musicAvailable ? 'Le service Kis York doit être configuré.' :
+      'Autorisez la reconnaissance dans vos consentements.';
+  } else if (!capture) {
+    el('york-status').textContent = '';
+  }
+  el('start-york').disabled = !musicAllowed || Boolean(capture);
+  if (!musicAllowed) cancelYork();
+}
+async function refreshSafety() {
+  const version = authVersion;
+  const {safety} = await api('me');
+  if (version === authVersion) renderSafety(safety);
+}
+el('consent-form').addEventListener('submit', event => {
+  event.preventDefault();
+  void act(event.currentTarget, async () => {
+    const safety = await api('consent','PUT',{
+      communications: el('consent-chat').checked,
+      music: el('consent-music').checked
+    });
+    renderSafety(safety);
+    accountStatus.textContent = 'Consentements enregistrés.';
+    await refreshContacts();
+  });
+});
+
+function cancelYork() {
+  if (!capture) return;
+  capture.controller.abort();
+  capture.stream?.getTracks().forEach(track => track.stop());
+}
+
+el('cancel-york').addEventListener('click',cancelYork);
+document.addEventListener('visibilitychange',() => { if (document.hidden) cancelYork(); });
+
+function recordClip(stream, signal) {
+  return new Promise((resolve,reject) => {
+    const recorder = new MediaRecorder(stream);
+    const chunks = [];
+    const timer = setTimeout(() => {
+      if (recorder.state === 'recording') recorder.stop();
+    },10000);
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort',abort);
+    };
+    const abort = () => {
+      finish();
+      if (recorder.state !== 'inactive') recorder.stop();
+      reject(signal.reason);
+    };
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = () => { finish(); resolve(new Blob(chunks,{type:recorder.mimeType})); };
+    recorder.onerror = () => { finish(); reject(Error('Enregistrement impossible.')); };
+    signal.addEventListener('abort',abort,{once:true});
+    try {
+      recorder.start();
+    } catch (error) {
+      finish();
+      reject(error);
+    }
+  });
+}
+
+el('start-york').addEventListener('click',async () => {
+  if (!musicAllowed || capture || mediaCall) return;
+  const status = el('york-status');
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    status.textContent = 'Microphone indisponible dans ce navigateur.';
+    return;
+  }
+  const controller = new AbortController();
+  const signal = controller.signal;
+  const deadline = setTimeout(() => controller.abort(new DOMException("Délai dépassé","TimeoutError")),45_000);
+  const session = {controller,stream:null};
+  capture = session;
+  el('start-york').disabled = true;
+  el('cancel-york').hidden = false;
+  status.textContent = 'Autorisez le microphone pour commencer.';
+  try {
+    const permission = navigator.mediaDevices.getUserMedia({audio:true}).then(stream => {
+      if (signal.aborted) stream.getTracks().forEach(track => track.stop());
+      else session.stream = stream;
+      return stream;
+    });
+    const cancellation = new Promise((_,reject) => {
+      signal.addEventListener('abort',() => reject(signal.reason),{once:true});
+    });
+    const stream = await Promise.race([permission,cancellation]);
+    signal.throwIfAborted();
+    status.textContent = 'Enregistrement de dix secondes.';
+    const clip = await Promise.race([recordClip(stream,signal),cancellation]);
+    stream.getTracks().forEach(track => track.stop());
+    signal.throwIfAborted();
+    if (!clip.size || clip.size > 2*1024*1024) throw Error('Extrait vide ou trop volumineux.');
+    status.textContent = 'Reconnaissance en cours.';
+    const response = await fetch('/api/music/identify',{
+      method:'POST',body:clip,signal,cache:'no-store',credentials:'same-origin'
+    });
+    const data = await response.json();
+    signal.throwIfAborted();
+    if (!response.ok) throw Error(data.error || 'Reconnaissance indisponible.');
+    status.textContent = data.match ? data.title + ' — ' + data.artist : 'Aucun morceau reconnu.';
+  } catch (error) {
+    status.textContent = error.name === 'TimeoutError' ? 'Délai de reconnaissance dépassé.' :
+      controller.signal.aborted ? 'Reconnaissance annulée.' :
+      error.name === 'NotAllowedError' ? 'Accès au microphone refusé.' :
+      signal.aborted ? 'Délai de reconnaissance dépassé.' : error.message;
+  } finally {
+    session.stream?.getTracks().forEach(track => track.stop());
+    clearTimeout(deadline);
+    capture = null;
+    el('start-york').disabled = !musicAllowed;
+    el('cancel-york').hidden = true;
+  }
+});
+
+let mediaCall = null;
+let mediaEpoch = 0;
+let polling = false;
+let pendingCall = null;
+let lastCallUpdate = 0;
+const callTrackControls = {audio:'mute-call', video:'pause-camera'};
+
+function closeMedia() {
+  mediaEpoch++;
+  if (mediaCall) {
+    mediaCall.stream?.getTracks().forEach(track => track.stop());
+    mediaCall.connection?.close();
+  }
+  mediaCall = null;
+  el('call-remote').srcObject = null;
+  el('call-remote').hidden = true;
+  el('end-call').hidden = true;
+  for (const id of Object.values(callTrackControls)) {
+    el(id).hidden = true;
+    el(id).setAttribute('aria-pressed','false');
+  }
+}
+
+function setCallNotice(text) {
+  const notice = el('call-status');
+  if (notice.textContent !== text) notice.textContent = text;
+}
+
+async function pollCalls() {
+  if (!signedIn || document.hidden || polling) return;
+  polling = true;
+  const version = authVersion;
+  try {
+    const {available,call} = await api('calls');
+    if (version !== authVersion) return;
+    lastCallUpdate = Date.now();
+    const canCall = el('consent-chat').checked &&
+      el('age-status').dataset.group === 'adult' && Boolean(el('peer').value);
+    for (const id of ['call-audio','call-video']) el(id).disabled = !available || !canCall || Boolean(call || mediaCall);
+    if (!available) {
+      setCallNotice('Relais audio et vidéo indisponible.');
+      return;
+    }
+    pendingCall = call?.direction === 'incoming' && !call.answer && !mediaCall ? call : null;
+    el('accept-call').hidden = !pendingCall;
+    el('decline-call').hidden = !pendingCall;
+    if (pendingCall) {
+      const kind = pendingCall.kind === 'video' ? 'vidéo' : 'audio';
+      const hidden = settings.mode !== 'public' || settings.extra.includes('notifications');
+      setCallNotice('Appel ' + kind + ' entrant' + (hidden ? '.' : ' de ' + pendingCall.from + '.'));
+    }
+    if (mediaCall?.id && !call) {
+      closeMedia();
+      setCallNotice('Appel terminé.');
+    } else if (mediaCall?.id === call?.id && call?.answer && mediaCall.connection.signalingState === 'have-local-offer') {
+      await mediaCall.connection.setRemoteDescription({type:'answer',sdp:call.answer});
+    }
+  } catch {
+    if (version === authVersion) setCallNotice('État des appels indisponible.');
+  } finally {
+    polling = false;
+  }
+}
+
+async function awaitRelay(connection, epoch) {
+  const deadline = Date.now() + 12000;
+  while (connection.iceGatheringState !== 'complete') {
+    if (epoch !== mediaEpoch || Date.now() >= deadline) throw Error('Le relais ne répond pas.');
+    await new Promise(resolve => setTimeout(resolve,100));
+  }
+  const sdp = connection.localDescription?.sdp;
+  if (!sdp || !/\btyp relay\b/.test(sdp)) throw Error('Aucun relais média trouvé.');
+  return sdp;
+}
+
+async function startMedia(kind, incoming) {
+  if (mediaCall || !signedIn) return;
+  if (!window.RTCPeerConnection || !navigator.mediaDevices?.getUserMedia) {
+    setCallNotice('Audio ou vidéo indisponible sur cet appareil.');
+    return;
+  }
+  cancelYork();
+  const epoch = ++mediaEpoch;
+  const peer = incoming?.from ?? el('peer').value;
+  const state = {id:incoming?.id,connection:null,stream:null};
+  mediaCall = state;
+  lastCallUpdate = Date.now();
+  el('end-call').hidden = false;
+  el('accept-call').hidden = true;
+  el('decline-call').hidden = true;
+  setCallNotice('Connexion au relais. Autorisez les appareils sélectionnés.');
+  let created;
+  try {
+    const configuration = await api('calls/ice');
+    if (epoch !== mediaEpoch) return;
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true,video:kind === 'video'});
+    if (epoch !== mediaEpoch) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    state.stream = stream;
+    for (const track of stream.getTracks()) {
+      const control = el(callTrackControls[track.kind]);
+      if (control) {
+        control.hidden = false;
+        control.textContent = track.kind === 'audio' ? 'Couper le microphone' : 'Couper la caméra';
+      }
+    }
+    const connection = new RTCPeerConnection(configuration);
+    state.connection = connection;
+    for (const track of stream.getTracks()) connection.addTrack(track,stream);
+    connection.addEventListener('track', event => {
+      if (epoch !== mediaEpoch) return;
+      const remote = event.streams[0] ?? new MediaStream([event.track]);
+      const element = el('call-remote');
+      element.srcObject = remote;
+      element.hidden = false;
+      void element.play().catch(() => setCallNotice('Touchez Lecture pour activer le média.'));
+    });
+    connection.addEventListener('connectionstatechange', () => {
+      if (epoch !== mediaEpoch) return;
+      if (connection.connectionState === 'connected') setCallNotice('Appel connecté.');
+      if (connection.connectionState === 'failed') void endMedia('Connexion média interrompue.');
+    });
+    if (incoming) {
+      await connection.setRemoteDescription({type:'offer',sdp:incoming.offer});
+      await connection.setLocalDescription(await connection.createAnswer());
+    } else {
+      await connection.setLocalDescription(await connection.createOffer());
+    }
+    const sdp = await awaitRelay(connection,epoch);
+    if (epoch !== mediaEpoch) return;
+    if (incoming) {
+      await api('calls','POST',{action:'answer',id:incoming.id,sdp});
+    } else {
+      ({id:created} = await api('calls','POST',{action:'offer',peer,kind,sdp}));
+      if (epoch !== mediaEpoch) {
+        await api('calls','POST',{action:'end',id:created});
+        return;
+      }
+      state.id = created;
+    }
+    if (epoch === mediaEpoch) setCallNotice(incoming ? 'Connexion en cours.' : 'En attente de la réponse.');
+  } catch (error) {
+    if (epoch === mediaEpoch) await endMedia(error.name === 'NotAllowedError' ? 'Permission média refusée.' : error.message);
+  }
+}
+
+async function endMedia(text) {
+  const id = mediaCall?.id ?? pendingCall?.id;
+  closeMedia();
+  pendingCall = null;
+  el('accept-call').hidden = true;
+  el('decline-call').hidden = true;
+  setCallNotice(text);
+  if (signedIn && id) {
+    try { await api('calls','POST',{action:'end',id}); } catch {}
+  }
+}
+el('call-audio').addEventListener('click',() => void startMedia('audio'));
+el('call-video').addEventListener('click',() => void startMedia('video'));
+el('accept-call').addEventListener('click',() => { if (pendingCall) void startMedia(pendingCall.kind,pendingCall); });
+el('decline-call').addEventListener('click',() => void endMedia('Appel refusé.'));
+el('end-call').addEventListener('click',() => void endMedia('Appel terminé.'));
+let messageCursor = null;
+let checkingMessages = false;
+async function checkMessages() {
+  if (!signedIn || document.hidden || checkingMessages) return;
+  checkingMessages = true;
+  const version = authVersion;
+  try {
+    const {latest,count} = await api('notifications?after=' + (messageCursor ?? 0));
+    if (version !== authVersion) return;
+    if (messageCursor !== null && count > 0) {
+      el('message-notice').textContent = count === 1 ? 'Un nouveau message.' : count + ' nouveaux messages.';
+    }
+    messageCursor = latest;
+  } catch {
+    // The conversation and its explicit refresh remain available.
+  } finally {
+    checkingMessages = false;
+  }
+}
+for (const [kind,id] of Object.entries(callTrackControls)) {
+  el(id).addEventListener('click',() => {
+    const tracks = mediaCall?.stream?.getTracks().filter(track => track.kind === kind) ?? [];
+    if (!tracks.length) return;
+    const mute = tracks.some(track => track.enabled);
+    for (const track of tracks) track.enabled = !mute;
+    el(id).setAttribute('aria-pressed',String(mute));
+    const device = kind === 'audio' ? 'le microphone' : 'la caméra';
+    el(id).textContent = (mute ? 'Rétablir ' : 'Couper ') + device;
+  });
+}
+setInterval(() => {
+  if (mediaCall && Date.now()-lastCallUpdate > 12_000) void endMedia('Appel arrêté : signalisation indisponible.');
+  void pollCalls();
+  void checkMessages();
+},3000);
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden && mediaCall) void endMedia('Appel arrêté en arrière-plan.');
+});
+
+const personalModules = {
+  pulse: ['Journal Pulse','Vos notes restent dans cet onglet jusqu’à sa fermeture.'],
+  moments: ['Galerie Moments','Les images s’affichent sur cet appareil et ne sont pas envoyées.'],
+  vibes: ['Lecteur Vibes','Lisez un fichier audio de votre appareil sans créer d’historique.'],
+  flash: ['Flash personnel','Le brouillon disparaît à l’expiration ou quand vous quittez Flash.']
+};
+const pulseEntries = [];
+let momentUrls = [];
+let vibeUrl = '';
+let flashTimer;
+
+function resetPersonalSession() {
+  pulseEntries.length = 0;
+  el('pulse-log').replaceChildren();
+  el('pulse-note').value = '';
+  closeMoments();
+  closeVibes();
+  closeFlash();
+}
+function closeMoments() {
+  for (const url of momentUrls) URL.revokeObjectURL(url);
+  momentUrls = [];
+  el('moments-gallery').replaceChildren();
+  el('moments-files').value = '';
+  el('moments-clear').hidden = true;
+}
+function closeVibes() {
+  const player = el('vibes-player');
+  if (vibeUrl) {
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+    URL.revokeObjectURL(vibeUrl);
+    vibeUrl = '';
+  }
+  player.hidden = true;
+  el('vibes-file').value = '';
+}
+function closeFlash() {
+  clearTimeout(flashTimer);
+  el('flash-preview').textContent = '';
+  el('flash-text').value = '';
+  el('flash-dismiss').hidden = true;
+}
+function showPersonalModule(id) {
+  if (id !== 'moments') closeMoments();
+  if (id !== 'vibes') closeVibes();
+  if (id !== 'flash') closeFlash();
+  const selected = Object.hasOwn(personalModules,id);
+  el('personal-module').hidden = !selected;
+  for (const entry of Object.keys(personalModules)) el(entry + '-tools').hidden = entry !== id;
+  if (selected) {
+    el('personal-heading').textContent = personalModules[id][0];
+    el('personal-status').textContent = personalModules[id][1];
+  }
+}
+el('pulse-form').addEventListener('submit',event => {
+  event.preventDefault();
+  const mood = el('pulse-mood').value;
+  const note = el('pulse-note');
+  pulseEntries.unshift(mood + (note.value.trim() ? ' — ' + note.value.trim() : ''));
+  if (pulseEntries.length > 12) pulseEntries.pop();
+  el('pulse-log').replaceChildren(...pulseEntries.map(text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  note.value = '';
+  el('personal-status').textContent = 'Entrée ajoutée au journal de cette session.';
+});
+el('moments-files').addEventListener('change',event => {
+  const files = [...event.target.files];
+  closeMoments();
+  if (!files.length) return;
+  if (files.length > 4 || files.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type) ||
+    file.size === 0 || file.size > 8*1024*1024)) {
+    el('personal-status').textContent = 'Choisissez jusqu’à quatre images JPEG, PNG ou WebP de 8 Mo maximum.';
+    return;
+  }
+  el('moments-gallery').replaceChildren(...files.map((file,index) => {
+    const url = URL.createObjectURL(file);
+    momentUrls.push(url);
+    const image = document.createElement('img');
+    image.src = url;
+    image.alt = 'Photo ' + (index + 1) + ' sélectionnée sur cet appareil';
+    image.addEventListener('error',() => {
+      if (momentUrls.includes(url)) el('personal-status').textContent = 'Une photo ne peut pas être affichée.';
+    });
+    return image;
+  }));
+  el('moments-clear').hidden = false;
+  el('personal-status').textContent = files.length + ' photo(s) ouvertes localement.';
+});
+el('moments-clear').addEventListener('click',() => {
+  closeMoments();
+  el('moments-files').focus();
+  el('personal-status').textContent = 'Aperçus fermés.';
+});
+el('vibes-file').addEventListener('change',event => {
+  const file = event.target.files[0];
+  closeVibes();
+  if (!file) return;
+  if (!file.type.startsWith('audio/') || file.size === 0 || file.size > 30*1024*1024) {
+    el('personal-status').textContent = 'Choisissez un fichier audio de 30 Mo maximum.';
+    return;
+  }
+  const player = el('vibes-player');
+  vibeUrl = URL.createObjectURL(file);
+  player.src = vibeUrl;
+  player.hidden = false;
+  el('personal-status').textContent = 'Fichier chargé. Utilisez le bouton Lecture.';
+});
+el('vibes-player').addEventListener('error',() => {
+  if (vibeUrl) el('personal-status').textContent = 'Ce format audio ne peut pas être lu.';
+});
+el('flash-form').addEventListener('submit',event => {
+  event.preventDefault();
+  const text = el('flash-text').value.trim();
+  if (!text) return;
+  const duration = el('flash-duration').value === '300' ? 300 : 60;
+  closeFlash();
+  el('flash-preview').textContent = text;
+  el('flash-dismiss').hidden = false;
+  el('personal-status').textContent = 'Flash privé actif pendant ' + (duration/60) + ' minute(s).';
+  flashTimer = setTimeout(() => {
+    closeFlash();
+    el('personal-status').textContent = 'Le Flash a expiré.';
+  },duration*1000);
+});
+el('flash-dismiss').addEventListener('click',() => {
+  closeFlash();
+  el('flash-text').focus();
+  el('personal-status').textContent = 'Flash masqué.';
+});
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden) {
+    closeMoments();
+    closeVibes();
+    closeFlash();
+  }
+});
+window.addEventListener('pagehide',resetPersonalSession);
+
+
+const nativeBridge = window.Capacitor;
+const deviceLockKey = 'kis-native-device-lock-v1';
+const lockPanel = el('native-lock');
+let localLock = false;
+let unlockBusy = false;
+
+function setLocked(locked) {
+  lockPanel.hidden = !locked;
+  document.querySelector('main').hidden = locked;
+  if (locked) {
+    resetPersonalSession();
+    cancelYork();
+    if (mediaCall) void endMedia('Appel arrêté : application verrouillée.');
+    el('unlock-device').focus();
+  } else {
+    (el('preferences').hidden ? el('settings') : el('device-lock-setting')).focus();
+  }
+}
+async function verifyDevice() {
+  const state = await nativeBridge.nativePromise('BiometricAuthNative','checkBiometry',{});
+  if (!state.deviceIsSecure) throw Error('Configurez Face ID ou un code dans les réglages de l’appareil.');
+  await nativeBridge.nativePromise('BiometricAuthNative','authenticate',{
+    reason:'Déverrouiller KIS Social Studio',allowDeviceCredential:true,
+    androidTitle:'Déverrouiller KIS',androidConfirmationRequired:true
+  });
+}
+if (nativeBridge?.isNativePlatform?.() && typeof nativeBridge.nativePromise === 'function') {
+  el('device-lock-setting').hidden = false;
+  try { localLock = localStorage.getItem(deviceLockKey) === 'enabled'; } catch {}
+  const setting = el('device-lock-setting');
+  function labelLock() {
+    setting.textContent = localLock ? 'Désactiver le verrouillage de cet appareil' :
+      'Activer Face ID ou le code de cet appareil';
+    setting.setAttribute('aria-pressed',String(localLock));
+  }
+  labelLock();
+  if (localLock) setLocked(true);
+  setting.addEventListener('click',() => void act(setting,async () => {
+    const status = el('device-lock-status');
+    status.hidden = false;
+    try {
+      const next = !localLock;
+      await verifyDevice();
+      localStorage.setItem(deviceLockKey,next ? 'enabled' : 'disabled');
+      localLock = next;
+      labelLock();
+      status.textContent = localLock ? 'Verrouillage activé.' : 'Verrouillage désactivé.';
+      if (localLock) setLocked(true);
+    } catch (error) {
+      status.textContent = error.message || 'Authentification de l’appareil indisponible.';
+    }
+  }));
+  el('unlock-device').addEventListener('click',async () => {
+    if (unlockBusy) return;
+    unlockBusy = true;
+    el('lock-status').textContent = '';
+    try {
+      await verifyDevice();
+      setLocked(false);
+    } catch (error) {
+      el('lock-status').textContent = error.message || 'Le studio reste verrouillé.';
+    } finally {
+      unlockBusy = false;
+    }
+  });
+  document.addEventListener('visibilitychange',() => { if (localLock && document.hidden) setLocked(true); });
+}
+
+async function refreshSocial() {
+  if (!signedIn) {
+    el('social-status').textContent = 'Connectez-vous pour utiliser le fil.';
+    return;
+  }
+  const version = authVersion;
+  try {
+    const {posts,sharingAvailable} = await api('social');
+    if (version !== authVersion) return;
+    const audience = el('social-audience');
+    audience.options[1].disabled = !sharingAvailable;
+    if (!sharingAvailable) audience.value = 'self';
+    el('social-session').hidden = false;
+    const items = posts.map(post => {
+      const item = document.createElement('li');
+      item.textContent = (post.mine ? 'Vous' : post.handle) + ' — ' + post.text;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = post.mine ? 'Retirer du fil' : 'Signaler';
+      button.addEventListener('click',async () => {
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+          await api('social/' + (post.mine ? 'withdraw' : 'report'),'POST',{id:post.id});
+          await refreshSocial();
+          el('social-status').textContent = post.mine ? 'Publication retirée.' : 'Signalement enregistré.';
+        } catch (error) {
+          el('social-status').textContent = error.message;
+          button.disabled = false;
+        }
+      });
+      item.append(' ',button);
+      return item;
+    });
+    el('social-posts').replaceChildren(...items);
+    el('social-status').textContent = posts.length ? '' : 'Aucune publication visible.';
+  } catch (error) {
+    if (version === authVersion) el('social-status').textContent = error.message;
+  }
+}
+el('social-refresh').addEventListener('click',() => void refreshSocial());
+el('social-form').addEventListener('submit',async event => {
+  event.preventDefault();
+  const submit = event.submitter;
+  if (submit?.disabled) return;
+  if (submit) submit.disabled = true;
+  const input = el('social-text');
+  const text = input.value;
+  try {
+    await api('social','POST',{text,audience:el('social-audience').value});
+    if (input.value === text) input.value = '';
+    el('social-audience').value = 'self';
+    await refreshSocial();
+    el('social-status').textContent = 'Publication enregistrée.';
+  } catch (error) {
+    el('social-status').textContent = error.message;
+  } finally {
+    if (submit) submit.disabled = false;
+  }
+});
+
+function renderModuleAction() {
+  const actions = {
+    social:['social-heading','Accéder aux publications'],
+    discussions:signedIn ? ['discussions-heading','Accéder à la messagerie'] : ['account-heading','Accéder au compte'],
+    video:signedIn ? ['call-heading','Accéder aux appels'] : ['account-heading','Accéder au compte'],
+    york:['york-heading','Accéder à la reconnaissance musicale']
+  };
+  const action = actions[currentModule];
+  const link = el('module-action');
+  link.hidden = !action;
+  if (action) {
+    link.href = '#' + action[0];
+    link.textContent = action[1];
+  }
+}
+el('module-action').addEventListener('click',event => {
+  const target = el(event.currentTarget.hash.slice(1));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({block:'nearest'});
+  target.focus({preventScroll:true});
+});
+
+renderTheme();
+renderPrivacy();
+
+const versionAtStart = authVersion;
+if (['http:', 'https:'].includes(location.protocol)) {
+  api('me').then(account => {
+    if (authVersion !== versionAtStart) return;
+    showAccount(account);
+    return refreshContacts();
+  }).catch(error => {
+    if (authVersion === versionAtStart && error.status !== 401) {
+      accountStatus.textContent = error.message;
+    }
+  });
+} else {
+  accountStatus.textContent = 'Le serveur KIS est nécessaire pour activer les comptes.';
+}
+</script></body></html>
