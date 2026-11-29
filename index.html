@@ -89,6 +89,33 @@ nav[aria-label="Modules"] button:nth-child(n) {
   <div id="privacy-options"></div>
   <p id="privacy-status" role="status"></p>
 </fieldset>
+<button id="studio-location" type="button">Activer la géolocalisation</button>
+<p id="studio-location-status" role="status"></p>
+<script>
+(() => {
+  const button = document.getElementById('studio-location');
+  const status = document.getElementById('studio-location-status');
+  button.addEventListener('click', () => {
+    if (!window.isSecureContext || !navigator.geolocation) {
+      status.textContent = 'La localisation nécessite une page HTTPS et un navigateur compatible.';
+      return;
+    }
+    button.disabled = true;
+    status.textContent = 'Demande de localisation en cours…';
+    const finish = message => {
+      status.textContent = message;
+      button.disabled = false;
+    };
+    navigator.geolocation.getCurrentPosition(
+      () => finish('Votre position est disponible.'),
+      error => finish(error.code === 1
+        ? 'Accès refusé. Vous pouvez autoriser la localisation dans les réglages de Safari pour ce site.'
+        : 'Position indisponible. Vérifiez le service de localisation de votre appareil et réessayez.'),
+      {enableHighAccuracy: false, timeout: 8000}
+    );
+  });
+})();
+</script>
 <button id="device-lock-setting" type="button" hidden>Activer Face ID ou le code de cet appareil</button><p id="device-lock-status" role="status" hidden></p><h3>Super Sécurité</h3><p>Les comptes de prétest utilisent le même socle de protection. Les contacts doivent être approuvés avant tout échange.</p><h3>Kis Verified</h3><p>Identité, Confiance, Excellence — certifications non actives.</p><button id="close">Fermer les paramètres</button></section><section aria-labelledby="account-heading">
   <h2 id="account-heading" tabindex="-1">Compte et messagerie</h2>
   <p id="account-status" role="status"></p>
