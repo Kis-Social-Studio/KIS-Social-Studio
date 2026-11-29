@@ -62,7 +62,7 @@ nav[aria-label="Modules"] button:nth-child(n) {
   background:linear-gradient(145deg,var(--action),var(--surface));
   border-radius:.85rem; box-shadow:0 2px 0 var(--red);
 }
-#external-login a {
+:is(#external-login, #discussions-actions) a {
   display:inline-grid; place-items:center; min-height:44px; margin:0 .45rem .5rem 0;
   padding:.2rem .7rem; color:var(--text); background:var(--action);
   border:2px solid var(--gold); border-radius:.65rem;
@@ -76,7 +76,12 @@ nav[aria-label="Modules"] button:nth-child(n) {
 <button data-panel="vibes"><span class="kis-module-icon" aria-hidden="true"></span>KIS Vibes</button>
 <button data-panel="discussions"><span class="kis-module-icon" aria-hidden="true"></span>KIS Discussions</button>
 <button data-panel="york"><span class="kis-module-icon" aria-hidden="true"></span>Kis York</button></nav>
-<details><summary>Entrées du prototype initial</summary><button data-panel="chat">💬 Kis Chat</button><button data-panel="call">▸ Kis Call</button></details><section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
+<section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p>
+<div id="discussions-actions" role="group" aria-label="Options de KIS Discussions" hidden>
+  <a id="discussions-chat" href="#account-heading">Chat</a>
+  <a id="discussions-video" href="#account-heading">Appel vidéo</a>
+</div>
+</section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
 <label for="theme">Apparence</label>
 <select id="theme"><option value="system">Système</option><option value="light">Claire</option><option value="dark">Sombre</option></select>
 <fieldset>
@@ -142,16 +147,14 @@ nav[aria-label="Modules"] button:nth-child(n) {
       <label><input id="consent-music" type="checkbox"> Autoriser l’envoi volontaire d’un extrait à Kis York</label>
       <button type="submit">Enregistrer mes consentements</button>
     </form>
-    <h3 id="discussions-heading" tabindex="-1">Messagerie entre contacts approuvés</h3>
+    <h3 id="discussions-heading">KIS Discussions</h3>
     <p id="message-notice" role="status"></p>
     <button type="button" id="contacts-refresh">Actualiser les contacts</button>
     <label for="peer">Contact</label>
     <select id="peer"></select>
-    <button type="button" id="read-thread" disabled>Actualiser la conversation</button>
     <button type="button" id="block-peer" disabled>Bloquer ce contact</button>
-    <button type="button" id="older-messages" hidden>Messages précédents</button>
     <section aria-labelledby="call-heading">
-      <h4 id="call-heading" tabindex="-1">Appels audio et vidéo</h4>
+      <h4 id="call-heading" tabindex="-1">Appels vidéo et audio</h4>
       <p id="call-status" role="status"></p>
       <button id="call-audio" type="button" disabled>Lancer un appel audio</button>
       <button id="call-video" type="button" disabled>Lancer un appel vidéo</button>
@@ -162,12 +165,17 @@ nav[aria-label="Modules"] button:nth-child(n) {
       <button id="end-call" type="button" hidden>Raccrocher</button>
       <video id="call-remote" aria-label="Média reçu" controls playsinline hidden></video>
     </section>
-    <ol id="message-list" aria-label="Messages"></ol>
-    <form id="send-form">
-      <label for="message-text">Message texte</label>
-      <textarea id="message-text" maxlength="2000" required disabled></textarea>
-      <button type="submit" id="send-message" disabled>Envoyer</button>
-    </form>
+    <section aria-labelledby="chat-heading">
+      <h4 id="chat-heading" tabindex="-1">Chat entre contacts approuvés</h4>
+      <button type="button" id="read-thread" disabled>Actualiser la conversation</button>
+      <button type="button" id="older-messages" hidden>Messages précédents</button>
+      <ol id="message-list" aria-label="Messages"></ol>
+      <form id="send-form">
+        <label for="message-text">Message texte</label>
+        <textarea id="message-text" maxlength="2000" required disabled></textarea>
+        <button type="submit" id="send-message" disabled>Envoyer</button>
+      </form>
+    </section>
   </div>
 </section>
 <section id="social-feed" aria-labelledby="social-heading" hidden>
@@ -247,10 +255,8 @@ const modules = {
   video: ['KIS Vidéo', 'Appels audio et vidéo entre contacts adultes approuvés.'],
   flash: ['KIS Flash', 'Brouillons privés à durée limitée.'],
   vibes: ['KIS Vibes', 'Lecteur audio local.'],
-  discussions: ['KIS Discussions', 'Messagerie entre contacts approuvés.'],
-  york: ['Kis York', 'Reconnaissance musicale avec consentement et compte adulte attesté.'],
-  chat: ['Kis Chat', 'Messagerie, vidéo et messages éphémères : services à connecter.'],
-  call: ['Kis Call', 'Appels vidéo et chat pendant les appels : services à connecter.']
+  discussions: ['KIS Discussions', 'Échangez avec vos contacts approuvés.'],
+  york: ['Kis York', 'Reconnaissance musicale avec consentement et compte adulte attesté.']
 };
 
 const options = {
@@ -1230,7 +1236,6 @@ el('social-form').addEventListener('submit',async event => {
 function renderModuleAction() {
   const actions = {
     social:['social-heading','Accéder aux publications'],
-    discussions:signedIn ? ['discussions-heading','Accéder à la messagerie'] : ['account-heading','Accéder au compte'],
     video:signedIn ? ['call-heading','Accéder aux appels'] : ['account-heading','Accéder au compte'],
     york:['york-heading','Accéder à la reconnaissance musicale']
   };
@@ -1241,14 +1246,20 @@ function renderModuleAction() {
     link.href = '#' + action[0];
     link.textContent = action[1];
   }
+  el('discussions-actions').hidden = currentModule !== 'discussions';
+  el('discussions-chat').href = signedIn ? '#chat-heading' : '#account-heading';
+  el('discussions-video').href = signedIn ? '#call-heading' : '#account-heading';
 }
-el('module-action').addEventListener('click',event => {
-  const target = el(event.currentTarget.hash.slice(1));
-  if (!target) return;
-  event.preventDefault();
-  target.scrollIntoView({block:'nearest'});
-  target.focus({preventScroll:true});
-});
+
+for (const id of ['module-action', 'discussions-chat', 'discussions-video']) {
+  el(id).addEventListener('click', event => {
+    const target = el(event.currentTarget.hash.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({block:'nearest'});
+    target.focus({preventScroll:true});
+  });
+}
 
 renderTheme();
 renderPrivacy();
