@@ -1,0 +1,59 @@
+name: Hyper Turbo native preflight
+on:
+  push:
+    branches: [build/hyper-turbo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: android
+          - os: macos-15
+            platform: ios
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare isolated Capacitor project
+        shell: bash
+        run: |
+          test -s index.html
+          mkdir -p native-preflight/www
+          cp index.html native-preflight/www/index.html
+          cd native-preflight
+          npm init -y
+          npm install --save-exact @capacitor/core@8.6.3 @capacitor/cli@8.6.3 @capacitor/android@8.6.3 @capacitor/ios@8.6.3
+          printf '%s\n' '{"appId":"com.kissocialstudio.kis","appName":"KIS Social Studio","webDir":"www"}' > capacitor.config.json
+          npx cap add "${{ matrix.platform }}"
+          npx cap sync "${{ matrix.platform }}"
+      - name: Android debug preflight
+        if: matrix.platform == 'android'
+        working-directory: native-preflight/android
+        run: |
+          bash gradlew assembleDebug bundleDebug --no-daemon
+          test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: iOS unsigned simulator preflight
+        if: matrix.platform == 'ios'
+        working-directory: native-preflight/ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        if: matrix.platform == 'android'
+        with:
+          name: android-debug-preflight
+          path: |
+            native-preflight/android/app/build/outputs/apk/debug/*.apk
+            native-preflight/android/app/build/outputs/bundle/debug/*.aab
+          if-no-files-found: error
