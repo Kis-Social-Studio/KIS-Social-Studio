@@ -45,6 +45,7 @@ jobs:
         run: |
           bash gradlew assembleDebug bundleDebug --no-daemon
           test -s app/build/outputs/apk/debug/app-debug.apk
+          test -s app/build/outputs/bundle/debug/app-debug.aab
       - name: iOS unsigned simulator preflight
         if: matrix.platform == 'ios'
         working-directory: native-preflight/ios/App
