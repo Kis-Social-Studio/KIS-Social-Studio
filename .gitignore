@@ -15,3 +15,10 @@ signing-key-info*
 !.env.example
 **/key.properties
 **/keystore.properties
+
+# Temporary Apple distribution signing material
+apple-distribution-staging/
+apple-distribution-renouvellement.*/
+distribution-key.pem
+signing-key.pass
+distribution-p12.pass
