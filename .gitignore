@@ -1,0 +1,17 @@
+# Local signing credentials (never commit)
+*.p8
+*.p12
+*.pfx
+*.key
+*.keystore
+*.jks
+*.mobileprovision
+*.provisionprofile
+*.csr
+*.certSigningRequest
+signing-key-info*
+.env
+.env.*
+!.env.example
+**/key.properties
+**/keystore.properties
