@@ -13,8 +13,10 @@ jobs:
         include:
           - os: ubuntu-latest
             platform: android
+            app_id: com.kissocialstudio.kis
           - os: macos-15
             platform: ios
+            app_id: com.kissocialstudio.app
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -36,7 +38,7 @@ jobs:
           cd native-preflight
           npm init -y
           npm install --save-exact @capacitor/core@8.6.3 @capacitor/cli@8.6.3 @capacitor/android@8.6.3 @capacitor/ios@8.6.3
-          printf '%s\n' '{"appId":"com.kissocialstudio.kis","appName":"KIS Social Studio","webDir":"www"}' > capacitor.config.json
+          printf '%s\n' '{"appId":"${{ matrix.app_id }}","appName":"KIS Social Studio","webDir":"www"}' > capacitor.config.json
           npx cap add "${{ matrix.platform }}"
           npx cap sync "${{ matrix.platform }}"
       - name: Android debug preflight
