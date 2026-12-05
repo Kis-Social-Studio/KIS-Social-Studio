@@ -42,8 +42,14 @@ jobs:
           installed_profile=
           trap 'security delete-keychain "$keychain" >/dev/null 2>&1 || true; if [[ -n "$installed_profile" ]]; then rm -f "$installed_profile"; fi; rm -rf "$work"' EXIT
           printf '%s' "$IOS_P12_BASE64" | base64 -D > "$work/distribution.p12"
-          printf '%s' "$IOS_PROFILE_BASE64" | base64 -D > "$work/app.mobileprovision"
-          security cms -D -i "$work/app.mobileprovision" > "$work/profile.plist"
+          if ! printf '%s' "$IOS_PROFILE_BASE64" | LC_ALL=C tr -d '[:space:]' | base64 -D > "$work/app.mobileprovision"; then
+            echo "::error::IOS_PROFILE_BASE64 ne contient pas un profil encodé en Base64."
+            exit 1
+          fi
+          if ! security cms -D -i "$work/app.mobileprovision" > "$work/profile.plist"; then
+            echo "::error::Le profil fourni par IOS_PROFILE_BASE64 est illisible pour macOS. Vérifiez la valeur copiée pour ce studio."
+            exit 1
+          fi
           test "$(plutil -extract Entitlements.application-identifier raw "$work/profile.plist")" = "$IOS_TEAM_ID.$IOS_BUNDLE_ID"
           uuid="$(plutil -extract UUID raw "$work/profile.plist")"
           IOS_PROFILE_NAME="$(plutil -extract Name raw "$work/profile.plist")"
