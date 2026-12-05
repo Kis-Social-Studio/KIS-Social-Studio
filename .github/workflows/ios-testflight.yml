@@ -49,12 +49,13 @@ jobs:
             console.log('Recherche du profil existant auprès d’Apple.');
             const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
             const now = Math.floor(Date.now() / 1000);
-            const header = encode({ alg: 'ES256', kid: env.ASC_KEY_ID, typ: 'JWT' });
-            const claims = encode({ iss: env.ASC_ISSUER_ID, iat: now, exp: now + 300, aud: 'appstoreconnect-v1', scope: ['GET /v1/profiles'] });
+            const keyId = (env.ASC_KEY_ID || '').trim();
+            const issuerId = (env.ASC_ISSUER_ID || '').trim();
+            if (!/^[A-Z0-9]{10}$/.test(keyId)) throw new Error('Format ASC_KEY_ID invalide.');
+            if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(issuerId)) throw new Error('Format ASC_ISSUER_ID invalide.');
+            const header = encode({ alg: 'ES256', kid: keyId, typ: 'JWT' });
+            const claims = encode({ iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1', scope: ['GET /v1/profiles'] });
             const payload = header + '.' + claims;
-            if (!env.ASC_KEY_ID?.trim() || !env.ASC_ISSUER_ID?.trim()) {
-              throw new Error('Les identifiants de clé et d’émetteur App Store Connect sont requis pour récupérer le profil Apple.');
-            }
             const signature = sign('sha256', Buffer.from(payload), {
               key: readAppStoreConnectKey(env.ASC_PRIVATE_KEY),
               dsaEncoding: 'ieee-p1363'
@@ -142,6 +143,8 @@ jobs:
           set -euo pipefail
           umask 077
           : "${ASC_KEY_ID:?Identifiant de clé manquant}" "${ASC_ISSUER_ID:?Identifiant émetteur manquant}" "${ASC_PRIVATE_KEY:?Clé API existante manquante}"
+          ASC_KEY_ID="$(node -p 'process.env.ASC_KEY_ID.trim()')"
+          ASC_ISSUER_ID="$(node -p 'process.env.ASC_ISSUER_ID.trim()')"
           [[ "$ASC_KEY_ID" =~ ^[A-Z0-9]{10}$ ]]
           work="$(mktemp -d "$RUNNER_TEMP/asc.XXXXXX")"
           trap 'rm -rf "$work" "$RUNNER_TEMP/ios-distribution"' EXIT
