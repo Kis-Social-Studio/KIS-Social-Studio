@@ -28,29 +28,78 @@ jobs:
           npm run prepare:web
           ./node_modules/.bin/cap add ios
           node set-ios-target.mjs
+      - name: Obtenir et vérifier le profil Apple existant
+        env:
+          PROFILE_UUID: 2a921574-bf63-4450-ac42-7a2613a7218e
+          PROFILE_SHA: e62e9618933b3946a1e12589b47b62dfbe8c34b678c2be42fedff5094e39613f
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { createHash, sign } from 'node:crypto';
+          import { writeFileSync } from 'node:fs';
+          const env = process.env;
+          const matches = bytes => createHash('sha256').update(bytes).digest('hex') === env.PROFILE_SHA;
+          async function getProfile() {
+            const local = Buffer.from(env.IOS_PROFILE_BASE64 || '', 'base64');
+            if (matches(local)) return local;
+            console.log('Recherche du profil existant auprès d’Apple.');
+            const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
+            const now = Math.floor(Date.now() / 1000);
+            const header = encode({ alg: 'ES256', kid: env.ASC_KEY_ID, typ: 'JWT' });
+            const claims = encode({ iss: env.ASC_ISSUER_ID, iat: now, exp: now + 300, aud: 'appstoreconnect-v1', scope: ['GET /v1/profiles'] });
+            const payload = header + '.' + claims;
+            let signature;
+            try {
+              signature = sign('sha256', Buffer.from(payload), { key: env.ASC_PRIVATE_KEY, dsaEncoding: 'ieee-p1363' });
+            } catch {
+              throw new Error('Impossible d’utiliser la clé App Store Connect enregistrée.');
+            }
+            const token = payload + '.' + signature.toString('base64url');
+            const origin = 'https://api.appstoreconnect.apple.com';
+            let url = new URL('/v1/profiles', origin);
+            url.searchParams.set('fields[profiles]', 'uuid,profileContent');
+            url.searchParams.set('limit', '50');
+            while (url) {
+              if (url.origin !== origin || url.pathname !== '/v1/profiles') throw new Error('Pagination Apple inattendue.');
+              const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(30000) });
+              if (!res.ok) throw new Error('Lecture des profils Apple refusée ou indisponible (HTTP ' + res.status + ').');
+              const page = await res.json();
+              const row = page.data.find(p => p.attributes?.uuid?.toLowerCase() === env.PROFILE_UUID);
+              if (row) {
+                const bytes = Buffer.from(row.attributes.profileContent || '', 'base64');
+                if (!matches(bytes)) throw new Error('Empreinte du profil Apple inattendue.');
+                return bytes;
+              }
+              url = page.links?.next ? new URL(page.links.next, origin) : null;
+            }
+            throw new Error('Profil attendu introuvable dans les profils accessibles à cette clé.');
+          }
+          try {
+            const bytes = await getProfile();
+            writeFileSync(env.RUNNER_TEMP + '/studio-profile.mobileprovision', bytes, { mode: 0o600, flag: 'wx' });
+            console.log('Empreinte du profil Apple vérifiée.');
+          } catch (err) {
+            console.error(err.message);
+            process.exitCode = 1;
+          }
+          JS
       - name: Signer et vérifier l’IPA
         env:
           IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
           IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
-          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
         run: |
           set -euo pipefail
           umask 077
-          : "${IOS_P12_BASE64:?P12 manquant}" "${IOS_P12_PASSWORD:?Mot de passe P12 manquant}" "${IOS_PROFILE_BASE64:?Profil Apple manquant}"
+          : "${IOS_P12_BASE64:?P12 manquant}" "${IOS_P12_PASSWORD:?Mot de passe P12 manquant}"
           work="$(mktemp -d "$RUNNER_TEMP/ios-signing.XXXXXX")"
           keychain="$work/signing.keychain-db"
           installed_profile=
           trap 'security delete-keychain "$keychain" >/dev/null 2>&1 || true; if [[ -n "$installed_profile" ]]; then rm -f "$installed_profile"; fi; rm -rf "$work"' EXIT
           printf '%s' "$IOS_P12_BASE64" | base64 -D > "$work/distribution.p12"
-          if ! printf '%s' "$IOS_PROFILE_BASE64" | LC_ALL=C tr -d '[:space:]' | base64 -D > "$work/app.mobileprovision"; then
-            echo "::error::IOS_PROFILE_BASE64 ne contient pas un profil encodé en Base64."
-            exit 1
-          fi
-          profile_sha="$(shasum -a 256 "$work/app.mobileprovision" | cut -d ' ' -f 1)"
-          if [[ "$profile_sha" != "e62e9618933b3946a1e12589b47b62dfbe8c34b678c2be42fedff5094e39613f" ]]; then
-            echo "::error::Le profil reçu diffère du fichier Apple d’origine de ce studio."
-            exit 1
-          fi
+          mv "$RUNNER_TEMP/studio-profile.mobileprovision" "$work/app.mobileprovision"
           if ! security cms -D -i "$work/app.mobileprovision" > "$work/profile.plist"; then
             openssl cms -verify -inform DER -noverify -in "$work/app.mobileprovision" -out "$work/profile.plist"
           fi
