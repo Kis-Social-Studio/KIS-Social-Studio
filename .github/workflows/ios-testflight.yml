@@ -46,9 +46,13 @@ jobs:
             echo "::error::IOS_PROFILE_BASE64 ne contient pas un profil encodé en Base64."
             exit 1
           fi
-          if ! security cms -D -i "$work/app.mobileprovision" > "$work/profile.plist"; then
-            echo "::error::Le profil fourni par IOS_PROFILE_BASE64 est illisible pour macOS. Vérifiez la valeur copiée pour ce studio."
+          profile_sha="$(shasum -a 256 "$work/app.mobileprovision" | cut -d ' ' -f 1)"
+          if [[ "$profile_sha" != "e62e9618933b3946a1e12589b47b62dfbe8c34b678c2be42fedff5094e39613f" ]]; then
+            echo "::error::Le profil reçu diffère du fichier Apple d’origine de ce studio."
             exit 1
+          fi
+          if ! security cms -D -i "$work/app.mobileprovision" > "$work/profile.plist"; then
+            openssl cms -verify -inform DER -noverify -in "$work/app.mobileprovision" -out "$work/profile.plist"
           fi
           test "$(plutil -extract Entitlements.application-identifier raw "$work/profile.plist")" = "$IOS_TEAM_ID.$IOS_BUNDLE_ID"
           uuid="$(plutil -extract UUID raw "$work/profile.plist")"
