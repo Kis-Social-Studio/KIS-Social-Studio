@@ -20,7 +20,7 @@ if [[ "$platform" == "ios" ]]; then
     echo "Export local App Store Connect requis." >&2
     exit 2
   }
-  bundle_id="$(node -p 'require(process.argv[1]).appId' "$studio/capacitor.config.json")"
+  bundle_id="$(node "$studio/set-ios-target.mjs" --print-bundle-id)"
   plist_team="$(plutil -extract teamID raw "$IOS_EXPORT_OPTIONS_PLIST")"
   profile="$(plutil -extract provisioningProfiles json -o - "$IOS_EXPORT_OPTIONS_PLIST" |
     node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0,"utf8"))[process.argv[1]] || "")' "$bundle_id")"
@@ -29,6 +29,7 @@ if [[ "$platform" == "ios" ]]; then
     exit 2
   }
   [[ -d "$studio/ios/App/App.xcodeproj" ]]
+  node "$studio/set-ios-target.mjs"
   mkdir -m 700 "$output"
   cd "$studio/ios/App"
   xcodebuild -project App.xcodeproj -scheme App -configuration Release \
