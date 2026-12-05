@@ -48,6 +48,17 @@ else
   [[ -f "$studio/android/gradlew" ]]
   command -v jarsigner >/dev/null
   command -v keytool >/dev/null
+  if ! command -v zipalign >/dev/null || ! command -v apksigner >/dev/null; then
+    sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+    [[ -n "$sdk" ]] || { echo "Android SDK Build Tools requis." >&2; exit 2; }
+    for tools in "$sdk"/build-tools/*; do
+      if [[ -x "$tools/zipalign" && -x "$tools/apksigner" ]]; then
+        selected_tools="$tools"
+      fi
+    done
+    [[ -n "${selected_tools:-}" ]] || { echo "zipalign et apksigner introuvables." >&2; exit 2; }
+    export PATH="$selected_tools:$PATH"
+  fi
   expected="$(printf '%s' "$ANDROID_UPLOAD_SHA256" | tr -d ':' | tr '[:lower:]' '[:upper:]')"
   key_fingerprint="$(keytool -J-Duser.language=en -list -v -alias "$ANDROID_UPLOAD_ALIAS" \
     -keystore "$ANDROID_UPLOAD_KEYSTORE" -storepass:env ANDROID_UPLOAD_STOREPASS |
@@ -58,7 +69,7 @@ else
   }
   mkdir -m 700 "$output"
   cd "$studio/android"
-  bash ./gradlew --no-daemon :app:bundleRelease
+  bash ./gradlew --no-daemon :app:bundleRelease :app:assembleRelease
   unsigned="$studio/android/app/build/outputs/bundle/release/app-release.aab"
   bundle="$output/app-release.aab"
   jarsigner -keystore "$ANDROID_UPLOAD_KEYSTORE" -storepass:env ANDROID_UPLOAD_STOREPASS \
@@ -71,4 +82,20 @@ else
     echo "Empreinte de la signature Android inattendue. Conserver le fichier pour contrôle." >&2
     exit 1
   }
+  unsigned_apk="$studio/android/app/build/outputs/apk/release/app-release-unsigned.apk"
+  aligned_apk="$output/app-release-aligned.apk"
+  apk="$output/app-release.apk"
+  zipalign -P 16 -f 4 "$unsigned_apk" "$aligned_apk"
+  apksigner sign --ks "$ANDROID_UPLOAD_KEYSTORE" --ks-key-alias "$ANDROID_UPLOAD_ALIAS" \
+    --ks-pass env:ANDROID_UPLOAD_STOREPASS --key-pass env:ANDROID_UPLOAD_KEYPASS \
+    --out "$apk" "$aligned_apk"
+  zipalign -c -P 16 4 "$apk"
+  apk_verification="$(apksigner verify --print-certs "$apk")"
+  apk_fingerprint="$(awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $NF}' <<< "$apk_verification" |
+    tr -d ':' | tr '[:lower:]' '[:upper:]')"
+  [[ "$apk_fingerprint" == "$expected" ]] || {
+    echo "Empreinte de la signature APK inattendue." >&2
+    exit 1
+  }
+  rm -- "$aligned_apk"
 fi
