@@ -1322,9 +1322,11 @@ renderPrivacy();
 
 const versionAtStart = authVersion;
 if (['http:', 'https:'].includes(location.protocol)) {
-  if (new URLSearchParams(location.search).get('connexion') === 'refusee') {
+  const returnUrl = new URL(location.href);
+  if (returnUrl.searchParams.get('connexion') === 'refusee') {
     accountStatus.textContent = 'Connexion annulée ou refusée. Vous pouvez réessayer.';
-    history.replaceState(null,'',location.pathname);
+    returnUrl.searchParams.delete('connexion');
+    history.replaceState(history.state, '', returnUrl);
   }
   api('auth/providers').then(({providers}) => {
     externalProviders = providers;
