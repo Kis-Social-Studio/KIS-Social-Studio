@@ -52,6 +52,7 @@ jobs:
             const keyId = (env.ASC_KEY_ID || '').trim();
             const issuerId = (env.ASC_ISSUER_ID || '').trim();
             if (!/^[A-Z0-9]{10}$/.test(keyId)) throw new Error('Format ASC_KEY_ID invalide.');
+            if (!issuerId) throw new Error('ASC_ISSUER_ID absent ou vide.');
             if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(issuerId)) throw new Error('Format ASC_ISSUER_ID invalide.');
             const header = encode({ alg: 'ES256', kid: keyId, typ: 'JWT' });
             const claims = encode({ iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1', scope: ['GET /v1/profiles'] });
