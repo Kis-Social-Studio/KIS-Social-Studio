@@ -135,6 +135,8 @@ jobs:
           test "$(plutil -extract CFBundleIdentifier raw "${app[0]}/Info.plist")" = "$IOS_BUNDLE_ID"
           codesign -d --entitlements :- "${app[0]}" > "$work/entitlements.plist"
           test "$(plutil -extract application-identifier raw "$work/entitlements.plist")" = "$IOS_TEAM_ID.$IOS_BUNDLE_ID"
+          ipa_sha256="$(shasum -a 256 "${ipa[0]}" | cut -d ' ' -f 1)"
+          printf 'IPA signée et vérifiée · SHA-256 `%s`\n' "$ipa_sha256" >> "$GITHUB_STEP_SUMMARY"
       - name: Téléverser vers App Store Connect
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
