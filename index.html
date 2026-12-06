@@ -488,8 +488,12 @@ const accountStatus = el('account-status');
 let signedIn = false;
 let externalProviders = [];
 function renderExternalLogin() {
-  el('external-login').hidden = signedIn || !externalProviders.length;
-  for (const provider of ['apple','google']) el(provider + '-login').hidden = !externalProviders.includes(provider);
+  const available = !signedIn && Array.isArray(externalProviders) ? externalProviders : [];
+  const apple = available.includes('apple');
+  const google = available.includes('google');
+  el('external-login').hidden = !apple && !google;
+  el('apple-login').hidden = !apple;
+  el('google-login').hidden = !google;
 }
 let confirmedPrivacy = null;
 let authVersion = 0;
