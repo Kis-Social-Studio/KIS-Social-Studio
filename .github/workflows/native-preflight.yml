@@ -45,15 +45,11 @@ jobs:
           npm ci --no-audit --no-fund
           npm run prepare:web
           ./node_modules/.bin/cap add android
-      - name: Compiler le build de débogage
+      - name: Compiler l’APK de débogage et le bundle Release non signé
         working-directory: mobile/android
         run: |
-          bash ./gradlew --no-daemon :app:assembleDebug
+          bash ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease
           test -s app/build/outputs/apk/debug/app-debug.apk
-      - name: Préparer le bundle Android Release non signé
-        working-directory: mobile/android
-        run: |
-          bash ./gradlew --no-daemon :app:bundleRelease
           test -s app/build/outputs/bundle/release/app-release.aab
 
   ios:
