@@ -1324,6 +1324,18 @@ for (const id of ['module-action', 'discussions-chat', 'discussions-video']) {
   });
 }
 
+for (const link of document.querySelectorAll('.reference-actions a[href^="#"]')) {
+  link.addEventListener('click', event => {
+    const target = el(link.hash.slice(1));
+    if (signedIn || !target?.closest('[hidden]')) return;
+
+    const accountHeading = el('account-heading');
+    event.preventDefault();
+    accountHeading.scrollIntoView({block: 'nearest'});
+    accountHeading.focus({preventScroll: true});
+  });
+}
+
 renderTheme();
 renderPrivacy();
 
