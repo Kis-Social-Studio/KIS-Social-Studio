@@ -476,10 +476,17 @@ el('settings').addEventListener('click', () => {
   el('settings').setAttribute('aria-expanded', 'true');
   el('large').focus();
 });
-el('close').addEventListener('click', () => {
+function closePreferences() {
   el('preferences').hidden = true;
   el('settings').setAttribute('aria-expanded', 'false');
   el('settings').focus();
+}
+el('close').addEventListener('click', closePreferences);
+el('preferences').addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.defaultPrevented) {
+    event.preventDefault();
+    closePreferences();
+  }
 });
 for (const id of ['large', 'classic']) {
   el(id).addEventListener('change', () => document.body.classList.toggle(id, el(id).checked));
