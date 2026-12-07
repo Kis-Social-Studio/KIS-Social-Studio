@@ -171,6 +171,7 @@ body:not(.large) nav[aria-label="Modules"] [data-panel="york"]{left:76%;top:82%;
 <button id="device-lock-setting" type="button" hidden>Activer Face ID ou le code de cet appareil</button><p id="device-lock-status" role="status" hidden></p><h3>Super Sécurité</h3><p>Les comptes de prétest utilisent le même socle de protection. Les contacts doivent être approuvés avant tout échange.</p><h3>Kis Verified</h3><p>Identité, Confiance, Excellence — certifications non actives.</p><button id="close">Fermer les paramètres</button></section><section aria-labelledby="account-heading">
   <h2 id="account-heading" tabindex="-1">Compte et messagerie</h2>
   <p id="account-status" role="status"></p><p>Les comptes, Apple, Google, messages et appels nécessitent le serveur KIS configuré. GitHub Pages seul ne fournit pas ce service.</p>
+  <p id="external-login-status" role="status" hidden></p>
   <div id="external-login" hidden>
     <a id="apple-login" href="/api/auth/apple/start" hidden>Continuer avec Apple</a>
     <a id="google-login" href="/api/auth/google/start" hidden>Continuer avec Google</a>
@@ -494,6 +495,7 @@ for (const id of ['large', 'classic']) {
 const accountStatus = el('account-status');
 let signedIn = false;
 let externalProviders = [];
+let externalLoginUnavailable = false;
 function renderExternalLogin() {
   const available = !signedIn && Array.isArray(externalProviders) ? externalProviders : [];
   const apple = available.includes('apple');
@@ -501,6 +503,9 @@ function renderExternalLogin() {
   el('external-login').hidden = !apple && !google;
   el('apple-login').hidden = !apple;
   el('google-login').hidden = !google;
+  const status = el('external-login-status');
+  status.hidden = signedIn || !externalLoginUnavailable;
+  status.textContent = status.hidden ? '' : 'Impossible de vérifier les connexions Apple et Google. Réessayez en rechargeant la page.';
 }
 let confirmedPrivacy = null;
 let authVersion = 0;
@@ -1348,9 +1353,13 @@ if (['http:', 'https:'].includes(location.protocol)) {
     history.replaceState(history.state, '', returnUrl);
   }
   api('auth/providers').then(({providers}) => {
+    if (!Array.isArray(providers)) throw Error('Liste des fournisseurs invalide.');
     externalProviders = providers;
     renderExternalLogin();
-  }).catch(() => {});
+  }).catch(() => {
+    externalLoginUnavailable = true;
+    renderExternalLogin();
+  });
   api('me').then(account => {
     if (authVersion !== versionAtStart) return;
     showAccount(account);
