@@ -215,9 +215,16 @@ test('Kis York et appels relayés, éligibilité et retraits de consentement', a
   assert.deepEqual((await call('social',{cookie:b})).result.posts.map(post=>post.id),[shared.result.id]);
   assert.deepEqual((await call('social',{cookie:c})).result.posts,[]);
   await call('social',{method:'POST',cookie:c,data:{text:'Partage mineur',audience:'contacts'},status:403});
+  assert.deepEqual(service.listSocialReports(),[]);
   await call('social/report',{method:'POST',cookie:b,data:{id:own.result.id},status:404});
-  await call('social/report',{method:'POST',cookie:b,data:{id:shared.result.id},status:201});
-  assert.equal(service.listSocialReports()[0].text,'Publication <proche>');
+  await call('social/report',{method:'POST',cookie:c,data:{id:shared.result.id},status:404});
+  await call('social/report',{method:'POST',cookie:a,data:{id:shared.result.id},status:404});
+  assert.deepEqual(service.listSocialReports(),[]);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await call('social/report',{method:'POST',cookie:b,data:{id:shared.result.id},status:201});
+  }
+  assert.deepEqual(service.listSocialReports().map(({id,reporter,author,text}) => ({id,reporter,author,text})),
+    [{id:shared.result.id,reporter:'bob',author:'alice',text:'Publication <proche>'}]);
   await call('privacy',{method:'PUT',cookie:a,data:{mode:'ultra',requested:[]}});
   assert.deepEqual((await call('social',{cookie:b})).result.posts,[]);
   await call('social',{method:'POST',cookie:a,data:{text:'Ultra privé',audience:'contacts'},status:403});
