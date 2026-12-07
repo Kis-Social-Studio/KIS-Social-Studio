@@ -286,6 +286,9 @@ export function openService({filename, origin, keyHex, backupKey, recognize, tur
         ensure(request.headers.get('origin') === origin, 403, 'Origine refusée.');
       }
       const route = request.method + ' ' + pathname;
+      if (route === 'GET /api/auth/providers') {
+        return json({providers: []});
+      }
       if (route === 'POST /api/register' || route === 'POST /api/login') {
         return await authenticate(request, route.endsWith('/register'));
       }

@@ -43,6 +43,7 @@ test('comptes, confidentialité, contacts approuvés et messages persistants', a
   await call('login', {method:'POST', data:{handle:'alice',password:'mot de passe incorrect'}, status:401});
   await call('login', {method:'POST', data:{handle:'inexistant',password}, status:401});
   await call('me', {status:401});
+  assert.deepEqual((await call('auth/providers')).result, {providers: []});
   const {result: initial} = await call('me', {cookie:alice});
   assert.equal(initial.privacy.mode, 'private');
   assert.equal(initial.privacy.protection, 'protected');
