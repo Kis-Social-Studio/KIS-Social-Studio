@@ -55,6 +55,7 @@ jobs:
   ios:
     if: >-
       github.event.repository.private == false &&
+      !(github.event_name == 'push' && contains(github.event.head_commit.message, '[android-only]')) &&
       ((github.event_name == 'workflow_dispatch' && inputs.run_native_build) ||
        (github.event_name == 'push' && contains(github.event.head_commit.message, '[native-preflight]')))
     runs-on: macos-15
