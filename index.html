@@ -23,12 +23,12 @@ fieldset { min-width:0; margin:1rem 0; }
 details { margin-top:1rem; }
 details button { margin:.5rem .25rem 0 0; }
 @media (max-width:380px) { nav { grid-template-columns:1fr; } }
-</style></head><body><main><header><h1>Kis ★</h1><p>Signature Kisangani Excellence</p><button id="settings">⚙ Paramètres</button></header><small>La messagerie nécessite le serveur KIS et un contact approuvé.</small><nav aria-label="Modules"><button data-panel="social">👥 Kis Social</button><button data-panel="moments">▣ Kis Moments</button>
+</style></head><body><main><header><h1>Kis ★</h1><p>Signature Kisangani Excellence</p><button id="settings">⚙ Paramètres</button></header><small>La messagerie nécessite le serveur KIS et un contact approuvé.</small><nav aria-label="Modules"><button data-panel="social">👥 Kis Social</button><button data-panel="moments">▣ Kis Life</button>
 <button data-panel="pulse">KIS Pulse</button>
 <button data-panel="video">KIS Vidéo</button>
 <button data-panel="flash">KIS Flash</button>
-<button data-panel="vibes">KIS Vibes</button>
-<button data-panel="discussions">KIS Discussions</button>
+<button data-panel="vibes">Kis Kif</button>
+<button data-panel="discussions">Kis Uni</button>
 <button data-panel="york">Kis York</button></nav>
 <details><summary>Entrées du prototype initial</summary><button data-panel="chat">💬 Kis Chat</button><button data-panel="call">▸ Kis Call</button></details><section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
 <label for="theme">Apparence</label>
@@ -165,12 +165,12 @@ details button { margin:.5rem .25rem 0 0; }
 
 const modules = {
   social: ['Kis Social', 'Fil social et publications.'],
-  moments: ['Kis Moments', 'Galerie privée de cette session.'],
+  moments: ['Kis Life', 'Galerie privée de cette session.'],
   pulse: ['KIS Pulse', 'Journal de cette session.'],
   video: ['KIS Vidéo', 'Appels audio et vidéo entre contacts adultes approuvés.'],
   flash: ['KIS Flash', 'Brouillons privés à durée limitée.'],
-  vibes: ['KIS Vibes', 'Lecteur audio local.'],
-  discussions: ['KIS Discussions', 'Messagerie entre contacts approuvés.'],
+  vibes: ['Kis Kif', 'Lecteur audio local.'],
+  discussions: ['Kis Uni', 'Messagerie entre contacts approuvés.'],
   york: ['Kis York', 'Reconnaissance musicale avec consentement et compte adulte attesté.'],
   chat: ['Kis Chat', 'Messagerie, vidéo et messages éphémères : services à connecter.'],
   call: ['Kis Call', 'Appels vidéo et chat pendant les appels : services à connecter.']
