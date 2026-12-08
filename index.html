@@ -25,12 +25,12 @@ details button { margin:.5rem .25rem 0 0; }
 @media (max-width:380px) { nav { grid-template-columns:1fr; } }
 </style></head><body><main><header><h1>Kis ★</h1><p>Signature Kisangani Excellence</p><button id="settings">⚙ Paramètres</button></header><small>La messagerie nécessite le serveur KIS et un contact approuvé.</small><nav aria-label="Modules"><button data-panel="social">👥 Kis Social</button><button data-panel="moments">▣ Kis Life</button>
 <button data-panel="pulse">KIS Pulse</button>
-<button data-panel="video">KIS Vidéo</button>
+<button data-panel="video">Kis Talk</button>
 <button data-panel="flash">KIS Flash</button>
 <button data-panel="vibes">Kis Kif</button>
 <button data-panel="discussions">Kis Uni</button>
 <button data-panel="york">Kis York</button></nav>
-<details><summary>Entrées du prototype initial</summary><button data-panel="chat">💬 Kis Chat</button><button data-panel="call">▸ Kis Call</button></details><section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
+<section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
 <label for="theme">Apparence</label>
 <select id="theme"><option value="system">Système</option><option value="light">Claire</option><option value="dark">Sombre</option></select>
 <fieldset>
@@ -133,7 +133,7 @@ details button { margin:.5rem .25rem 0 0; }
   <div id="vibes-tools" hidden>
     <label for="vibes-file">Choisir un fichier audio de 30 Mo maximum</label>
     <input id="vibes-file" type="file" accept="audio/*">
-    <audio id="vibes-player" aria-label="Lecteur audio Vibes" controls preload="metadata" hidden></audio>
+    <audio id="vibes-player" aria-label="Lecteur audio Kis Kif" controls preload="metadata" hidden></audio>
   </div>
   <div id="flash-tools" hidden>
     <form id="flash-form">
@@ -167,7 +167,7 @@ const modules = {
   social: ['Kis Social', 'Fil social et publications.'],
   moments: ['Kis Life', 'Galerie privée de cette session.'],
   pulse: ['KIS Pulse', 'Journal de cette session.'],
-  video: ['KIS Vidéo', 'Appels audio et vidéo entre contacts adultes approuvés.'],
+  video: ['Kis Talk', 'Appels audio et vidéo entre contacts adultes approuvés.'],
   flash: ['KIS Flash', 'Brouillons privés à durée limitée.'],
   vibes: ['Kis Kif', 'Lecteur audio local.'],
   discussions: ['Kis Uni', 'Messagerie entre contacts approuvés.'],
@@ -874,7 +874,7 @@ document.addEventListener('visibilitychange',() => {
 const personalModules = {
   pulse: ['Journal Pulse','Vos notes restent dans cet onglet jusqu’à sa fermeture.'],
   moments: ['Galerie Moments','Les images s’affichent sur cet appareil et ne sont pas envoyées.'],
-  vibes: ['Lecteur Vibes','Lisez un fichier audio de votre appareil sans créer d’historique.'],
+  vibes: ['Lecteur Kis Kif','Lisez un fichier audio de votre appareil sans créer d’historique.'],
   flash: ['Flash personnel','Le brouillon disparaît à l’expiration ou quand vous quittez Flash.']
 };
 const pulseEntries = [];
