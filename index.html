@@ -104,7 +104,8 @@ body:not(.large) nav[aria-label="Modules"]::before {display:none;}
 body:not(.large) nav[aria-label="Modules"] button:nth-child(n) {width:21%;height:18%;background:transparent;color:transparent;border:0;border-radius:20%;}
 body:not(.large) nav[aria-label="Modules"] .kis-module-icon {visibility:hidden;}
 body:not(.large) nav[aria-label="Modules"] button:focus-visible {outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 5px #142b60;}
-.reference-screen[hidden] {display:none;}
+.reference-screen[hidden],
+.reference-screen [hidden] {display:none;}
 .reference-actions {grid-template-columns:repeat(2,minmax(0,1fr));}
 body.large .reference-actions {grid-template-columns:1fr;}
 body:not(.large) nav[aria-label="Modules"] [data-panel="social"]{left:26%;top:41%;}
@@ -445,6 +446,13 @@ el('theme').addEventListener('change', event => {
   saveSettings();
 });
 
+const ipadPreview = new URLSearchParams(location.search).get('apercu') === 'ipad';
+if (ipadPreview) {
+  const socialReference = document.querySelector('[data-reference-panel="social"]');
+  socialReference.querySelector('img').hidden = true;
+  socialReference.querySelector('[href="#social-form"]').hidden = true;
+}
+
 const moduleButtons = document.querySelectorAll('[data-panel]');
 moduleButtons.forEach(button => {
   button.addEventListener('click', () => {
@@ -455,14 +463,15 @@ moduleButtons.forEach(button => {
     }
     showPersonalModule(currentModule);
     renderModuleAction();
-    el('social-feed').hidden = currentModule !== 'social';
-    if (currentModule === 'social') void refreshSocial();
+    const showSocialFeed = currentModule === 'social' && !ipadPreview;
+    el('social-feed').hidden = !showSocialFeed;
+    if (showSocialFeed) void refreshSocial();
     el('york-recognition').hidden = currentModule !== 'york';
     if (currentModule !== 'york') cancelYork();
     else if (signedIn) void act(el('start-york'), refreshSafety);
     const [title, description] = modules[currentModule];
     el('heading').textContent = title;
-    el('description').textContent = description;
+    el('description').textContent = ipadPreview && currentModule === 'social' ? 'Communautés et amis.' : description;
     el('preferences').hidden = true;
     el('settings').setAttribute('aria-expanded', 'false');
     renderPrivacy();
@@ -1308,7 +1317,7 @@ function renderModuleAction() {
     video:signedIn ? ['call-heading','Accéder aux appels'] : ['account-heading','Accéder au compte'],
     york:['york-heading','Accéder à la reconnaissance musicale']
   };
-  const action = actions[currentModule];
+  const action = ipadPreview && currentModule === 'social' ? undefined : actions[currentModule];
   const link = el('module-action');
   link.hidden = !action;
   if (action) {
