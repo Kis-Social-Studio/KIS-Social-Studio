@@ -1251,6 +1251,7 @@ if (nativeBridge?.isNativePlatform?.() && typeof nativeBridge.nativePromise === 
 }
 
 async function refreshSocial() {
+  if (ipadPreview) return;
   if (!signedIn) {
     el('social-status').textContent = 'Connectez-vous pour utiliser le fil.';
     return;
