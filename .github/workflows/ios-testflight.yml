@@ -52,6 +52,7 @@ jobs:
             const keyId = (env.ASC_KEY_ID || '').trim();
             const issuerId = (env.ASC_ISSUER_ID || '').trim();
             if (!/^[A-Z0-9]{10}$/.test(keyId)) throw new Error('Format ASC_KEY_ID invalide.');
+            if (!issuerId) throw new Error('ASC_ISSUER_ID absent ou vide.');
             if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(issuerId)) throw new Error('Format ASC_ISSUER_ID invalide.');
             const header = encode({ alg: 'ES256', kid: keyId, typ: 'JWT' });
             const claims = encode({ iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1', scope: ['GET /v1/profiles'] });
@@ -134,6 +135,8 @@ jobs:
           test "$(plutil -extract CFBundleIdentifier raw "${app[0]}/Info.plist")" = "$IOS_BUNDLE_ID"
           codesign -d --entitlements :- "${app[0]}" > "$work/entitlements.plist"
           test "$(plutil -extract application-identifier raw "$work/entitlements.plist")" = "$IOS_TEAM_ID.$IOS_BUNDLE_ID"
+          ipa_sha256="$(shasum -a 256 "${ipa[0]}" | cut -d ' ' -f 1)"
+          printf 'IPA signée et vérifiée · SHA-256 `%s`\n' "$ipa_sha256" >> "$GITHUB_STEP_SUMMARY"
       - name: Téléverser vers App Store Connect
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
