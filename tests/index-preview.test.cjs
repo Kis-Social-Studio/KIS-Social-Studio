@@ -112,3 +112,47 @@ test('la galerie porte le nom Kis Life sans modifier ses identifiants internes',
 });
 
 test('les commandes et informations du compte précédent sont effacées avant une nouvelle session', () => run(true, true));
+
+test('les consentements reçus en retard ne modifient pas une nouvelle session', async () => {
+  const elements = new Map();
+  const el = id => {
+    if (!elements.has(id)) elements.set(id, element());
+    return elements.get(id);
+  };
+  let respond, reject, pending;
+  const rendered = [];
+  let refreshes = 0;
+  const accountStatus = {textContent: ''};
+  const context = vm.createContext({el, accountStatus,
+    act: (control, operation) => { pending = operation(); },
+    api: () => new Promise((resolve, fail) => { respond = resolve; reject = fail; }),
+    renderSafety: safety => rendered.push(safety),
+    refreshContacts: async () => { refreshes++; }
+  });
+  vm.runInContext('let authVersion = 1;\n' + source("el('consent-form').addEventListener", 'function cancelYork()'), context);
+  const submit = () => el('consent-form').submit({preventDefault(){}, currentTarget:el('consent-form')});
+  submit();
+  vm.runInContext('authVersion++', context);
+  respond({age:'adult', communications:true, music:true});
+  await pending;
+  assert.deepEqual(rendered, []);
+  assert.equal(refreshes, 0);
+  assert.equal(accountStatus.textContent, '');
+
+  submit();
+  vm.runInContext('authVersion++', context);
+  reject(Error('Réponse du compte précédent'));
+  await pending;
+  assert.equal(accountStatus.textContent, '');
+
+  submit();
+  const current = {age:'minor', communications:false, music:false};
+  respond(current);
+  await pending;
+  assert.deepEqual(rendered, [current]);
+  assert.equal(refreshes, 1);
+  assert.equal(accountStatus.textContent, 'Consentements enregistrés.');
+  submit();
+  reject(Error('Échec de la session actuelle'));
+  await assert.rejects(pending, /Échec de la session actuelle/);
+});
