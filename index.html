@@ -668,13 +668,19 @@ async function refreshSafety() {
 el('consent-form').addEventListener('submit', event => {
   event.preventDefault();
   void act(event.currentTarget, async () => {
-    const safety = await api('consent','PUT',{
-      communications: el('consent-chat').checked,
-      music: el('consent-music').checked
-    });
-    renderSafety(safety);
-    accountStatus.textContent = 'Consentements enregistrés.';
-    await refreshContacts();
+    const version = authVersion;
+    try {
+      const safety = await api('consent','PUT',{
+        communications: el('consent-chat').checked,
+        music: el('consent-music').checked
+      });
+      if (version !== authVersion) return;
+      renderSafety(safety);
+      accountStatus.textContent = 'Consentements enregistrés.';
+      await refreshContacts();
+    } catch (error) {
+      if (version === authVersion) throw error;
+    }
   });
 });
 
