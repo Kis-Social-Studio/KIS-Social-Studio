@@ -53,3 +53,9 @@ async function run(mode) {
 }
 test('8 modules, retour, focus, zéro requête fil après connexion et session restaurée',()=>run(true));
 test('hors aperçu, fil conservé',()=>run(false));
+
+test('ordre de navigation cohérent avec le cercle des pictogrammes', () => {
+  const nav = html.match(/<nav aria-label="Modules">([\s\S]*?)<\/nav>/)[1];
+  const order = [...nav.matchAll(/<button[^>]+data-panel="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(order, ['social', 'pulse', 'moments', 'discussions', 'flash', 'vibes', 'video', 'york']);
+});
