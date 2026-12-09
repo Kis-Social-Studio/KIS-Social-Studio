@@ -59,3 +59,35 @@ test('ordre de navigation cohérent avec le cercle des pictogrammes', () => {
   const order = [...nav.matchAll(/<button[^>]+data-panel="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(order, ['social', 'pulse', 'moments', 'discussions', 'flash', 'vibes', 'video', 'york']);
 });
+
+test('un refus 401 tardif ne déconnecte pas le nouveau compte', async () => {
+  let respond;
+  let signOuts = 0;
+  const context = vm.createContext({
+    AbortSignal,
+    fetch: () => new Promise(resolve => { respond = resolve; }),
+    showAccount: account => { assert.equal(account, null); signOuts++; }
+  });
+  vm.runInContext('let signedIn = true, authVersion = 1;\n' +
+    source('async function api(', 'function showAccount('), context);
+  const unauthorized = () => ({
+    headers: { get: () => 'application/json' },
+    ok: false, status: 401,
+    json: async () => ({ error: 'Session absente' })
+  });
+  const stale = vm.runInContext("api('me')", context);
+  vm.runInContext('authVersion++', context);
+  respond(unauthorized());
+  await assert.rejects(stale, { status: 401 });
+  assert.equal(signOuts, 0);
+
+  const current = vm.runInContext("api('me')", context);
+  respond(unauthorized());
+  await assert.rejects(current, { status: 401 });
+  assert.equal(signOuts, 1);
+});
+
+test('la galerie porte le nom Kis Life sans modifier ses identifiants internes', () => {
+  assert.match(script, /moments: \['Galerie Kis Life'/);
+  assert.doesNotMatch(script, /Galerie Moments/);
+});
