@@ -11,9 +11,9 @@ function source(a,b) {
   return script.slice(start,end);
 }
 function element() {
-  return {setAttribute(k,v){this[k]=v},addEventListener(k,v){this[k]=v},replaceChildren(){},focus(){this.focused=true}};
+  return {dataset:{},setAttribute(k,v){this[k]=v},addEventListener(k,v){this[k]=v},replaceChildren(){},focus(){this.focused=true}};
 }
-async function run(mode) {
+async function run(mode, checkAccountReset = false) {
   const ids=['social','moments','pulse','video','flash','vibes','discussions','york'];
   const buttons=ids.map(panel=>Object.assign(element(),{dataset:{panel}}));
   const elements={};
@@ -50,6 +50,25 @@ async function run(mode) {
   await vm.runInContext("api('me').then(showAccount)",context);
   assert.deepEqual(requests,mode?['login','me']:['login','social','me','social']);
   assert.match(script,/event\.preventDefault\(\);\s*if \(ipadPreview\) return;/);
+  if (checkAccountReset) {
+    el('call-status').textContent = 'Appel audio entrant de ancien-compte.';
+    el('social-status').textContent = 'Ancienne publication';
+    el('older-messages').dataset.before = 'ancien-curseur';
+    const hidden = ['accept-call', 'decline-call', 'older-messages'];
+    const disabled = ['call-audio', 'call-video', 'read-thread', 'block-peer', 'message-text', 'send-message'];
+    for (const id of hidden) el(id).hidden = false;
+    for (const id of disabled) el(id).disabled = false;
+    vm.runInContext('showAccount(null);', context);
+    assert.equal(el('call-status').textContent, '');
+    assert.equal(el('older-messages').dataset.before, '');
+    for (const id of hidden) assert.equal(el(id).hidden, true, id);
+    for (const id of disabled) assert.equal(el(id).disabled, true, id);
+    await vm.runInContext("api('login').then(showAccount)", context);
+    assert.equal(el('social-status').textContent, '');
+    assert.equal(el('call-status').textContent, '');
+    for (const id of hidden) assert.equal(el(id).hidden, true, id);
+    for (const id of disabled) assert.equal(el(id).disabled, true, id);
+  }
 }
 test('8 modules, retour, focus, zéro requête fil après connexion et session restaurée',()=>run(true));
 test('hors aperçu, fil conservé',()=>run(false));
@@ -91,3 +110,5 @@ test('la galerie porte le nom Kis Life sans modifier ses identifiants internes',
   assert.match(script, /moments: \['Galerie Kis Life'/);
   assert.doesNotMatch(script, /Galerie Moments/);
 });
+
+test('les commandes et informations du compte précédent sont effacées avant une nouvelle session', () => run(true, true));
