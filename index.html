@@ -30,7 +30,7 @@ details button { margin:.5rem .25rem 0 0; }
 <button data-panel="vibes">Kis Kif</button>
 <button data-panel="discussions">Kis Uni</button>
 <button data-panel="york">Kis York</button></nav>
-<section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
+<section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p><button type="button" id="return-to-modules" hidden>Retour aux modules</button></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
 <label for="theme">Apparence</label>
 <select id="theme"><option value="system">Système</option><option value="light">Claire</option><option value="dark">Sombre</option></select>
 <fieldset>
@@ -219,6 +219,7 @@ function readSettings() {
 const settings = readSettings();
 const optionControls = new Map();
 let currentModule = null;
+const ipadPreview = new URLSearchParams(location.search).get('apercu') === 'ipad';
 
 let savingPrivacy = false;
 
@@ -236,7 +237,7 @@ async function savePrivacy() {
     const result = await api('privacy', 'PUT', {mode: settings.mode, requested});
     if (version !== authVersion) return;
     confirmedPrivacy = result;
-    if (currentModule === 'social') void refreshSocial();
+    if (!ipadPreview && currentModule === 'social') void refreshSocial();
     settings.mode = result.mode;
     settings.extra = result.requested;
     el('privacy-status').textContent = 'Réglages du compte enregistrés.';
@@ -314,24 +315,44 @@ el('theme').addEventListener('change', event => {
   saveSettings();
 });
 
-document.querySelectorAll('[data-panel]').forEach(button => {
+const moduleButtons = [...document.querySelectorAll('[data-panel]')];
+moduleButtons.forEach(button => {
+  button.setAttribute('aria-pressed', 'false');
   button.addEventListener('click', () => {
     currentModule = button.dataset.panel;
+    for (const entry of moduleButtons) entry.setAttribute('aria-pressed', String(entry === button));
+    el('return-to-modules').hidden = !ipadPreview;
     showPersonalModule(currentModule);
     renderModuleAction();
-    el('social-feed').hidden = currentModule !== 'social';
-    if (currentModule === 'social') void refreshSocial();
+    el('social-feed').hidden = ipadPreview || currentModule !== 'social';
+    if (!ipadPreview && currentModule === 'social') void refreshSocial();
     el('york-recognition').hidden = currentModule !== 'york';
     if (currentModule !== 'york') cancelYork();
     else if (signedIn) void act(el('start-york'), refreshSafety);
     const [title, description] = modules[currentModule];
     el('heading').textContent = title;
-    el('description').textContent = description;
+    el('description').textContent = ipadPreview && currentModule === 'social' ? 'Espace Kis Social.' : description;
     el('preferences').hidden = true;
     el('settings').setAttribute('aria-expanded', 'false');
     renderPrivacy();
     el('heading').focus();
   });
+});
+
+el('return-to-modules').addEventListener('click', () => {
+  const selected = moduleButtons.find(button => button.dataset.panel === currentModule);
+  currentModule = null;
+  for (const button of moduleButtons) button.setAttribute('aria-pressed', 'false');
+  showPersonalModule(null);
+  cancelYork();
+  el('social-feed').hidden = true;
+  el('york-recognition').hidden = true;
+  el('return-to-modules').hidden = true;
+  el('heading').textContent = 'Accueil';
+  el('description').textContent = 'Choisissez un module.';
+  renderModuleAction();
+  renderPrivacy();
+  selected?.focus();
 });
 
 el('settings').setAttribute('aria-controls', 'preferences');
@@ -387,7 +408,7 @@ function showAccount(account) {
   el('social-audience').value = 'self';
   el('social-session').hidden = !signedIn;
   if (!signedIn) el('social-status').textContent = 'Connectez-vous pour utiliser le fil.';
-  if (signedIn && currentModule === 'social') void refreshSocial();
+  if (!ipadPreview && signedIn && currentModule === 'social') void refreshSocial();
   el('message-notice').textContent = '';
   cancelYork();
   resetPersonalSession();
@@ -1084,6 +1105,7 @@ if (nativeBridge?.isNativePlatform?.() && typeof nativeBridge.nativePromise === 
 }
 
 async function refreshSocial() {
+  if (ipadPreview) return;
   if (!signedIn) {
     el('social-status').textContent = 'Connectez-vous pour utiliser le fil.';
     return;
@@ -1126,6 +1148,7 @@ async function refreshSocial() {
 el('social-refresh').addEventListener('click',() => void refreshSocial());
 el('social-form').addEventListener('submit',async event => {
   event.preventDefault();
+  if (ipadPreview) return;
   const submit = event.submitter;
   if (submit?.disabled) return;
   if (submit) submit.disabled = true;
@@ -1151,7 +1174,7 @@ function renderModuleAction() {
     video:signedIn ? ['call-heading','Accéder aux appels'] : ['account-heading','Accéder au compte'],
     york:['york-heading','Accéder à la reconnaissance musicale']
   };
-  const action = actions[currentModule];
+  const action = ipadPreview && currentModule === 'social' ? null : actions[currentModule];
   const link = el('module-action');
   link.hidden = !action;
   if (action) {
