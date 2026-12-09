@@ -50,7 +50,7 @@ if (command) {
   const hashes = tag => [...page.matchAll(new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>', 'g'))]
     .map(([, code]) => "'sha256-" + createHash('sha256').update(code).digest('base64') + "'")
     .join(' ');
-  const csp = "default-src 'none'; connect-src 'self'; media-src 'self' blob:; img-src blob:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; " +
+  const csp = "default-src 'none'; connect-src 'self'; media-src 'self' blob:; img-src blob: data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; " +
     'script-src ' + hashes('script') + '; style-src ' + hashes('style');
   const {KIS_TLS_KEY, KIS_TLS_CERT, KIS_STAGE_USER, KIS_STAGE_PASSWORD} = process.env;
   if (Boolean(KIS_TLS_KEY) !== Boolean(KIS_TLS_CERT)) throw Error('Configurer la clé et le certificat TLS ensemble.');
@@ -74,7 +74,8 @@ if (command) {
       res.writeHead(401,{'www-authenticate':'Basic realm="KIS préproduction"'}).end();
       return;
     }
-    if (req.method === 'GET' && ['/', '/index.html'].includes(req.url)) {
+    const [pathname] = req.url.split('?', 1);
+    if (req.method === 'GET' && ['/', '/index.html'].includes(pathname)) {
       res.writeHead(200, {'content-type': 'text/html; charset=utf-8'}).end(page);
       return;
     }
