@@ -1,12 +1,13 @@
 name: Distribution iOS TestFlight
 on:
+  workflow_dispatch:
   push:
     branches: [developpement/regroupement]
 permissions:
   contents: read
 jobs:
   testflight:
-    if: contains(github.event.head_commit.message, '[ios-testflight]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios-testflight]')
     runs-on: macos-15
     timeout-minutes: 40
     environment: ios-signing
