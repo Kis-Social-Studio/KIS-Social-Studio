@@ -23,13 +23,83 @@ fieldset { min-width:0; margin:1rem 0; }
 details { margin-top:1rem; }
 details button { margin:.5rem .25rem 0 0; }
 @media (max-width:380px) { nav { grid-template-columns:1fr; } }
-</style></head><body><main><header><h1>Kis ★</h1><p>Signature Kisangani Excellence</p><button id="settings">⚙ Paramètres</button></header><small>La messagerie nécessite le serveur KIS et un contact approuvé.</small><nav aria-label="Modules"><button data-panel="social">👥 Kis Social</button><button data-panel="moments">▣ Kis Life</button>
-<button data-panel="pulse">KIS Pulse</button>
-<button data-panel="video">Kis Talk</button>
-<button data-panel="flash">KIS Flash</button>
-<button data-panel="vibes">Kis Kif</button>
-<button data-panel="discussions">Kis Uni</button>
-<button data-panel="york">Kis York</button></nav>
+
+header.kis-brand { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+header.kis-brand h1 { font-size:clamp(1.6rem,5vw,2.6rem); color:var(--text); text-shadow:none; margin:0; }
+header.kis-brand p { flex-basis:100%; }
+nav[aria-label="Modules"] button:focus-visible { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 5px #142b60; }
+nav[aria-label="Modules"] button[aria-pressed=true] { outline:3px solid #ffe34b; outline-offset:2px; }
+.kis-module-icon {
+  display:block; flex:none; width:clamp(2rem,9vw,3.75rem);
+  aspect-ratio:174 / 128;
+  background: url("kis-accueil-neon.png") var(--icon-position) / 623.563218% 1132.8125% no-repeat;
+}
+a:any-link { color:var(--focus); }
+[data-panel="social"] .kis-module-icon { --icon-position:8.562020% 38.956127%; }
+[data-panel="pulse"] .kis-module-icon { --icon-position:36.443469% 38.956127%; }
+[data-panel="moments"] .kis-module-icon { --icon-position:63.666301% 38.956127%; }
+[data-panel="discussions"] .kis-module-icon { --icon-position:91.328211% 38.956127%; }
+[data-panel="flash"] .kis-module-icon { --icon-position:8.562020% 58.925870%; }
+[data-panel="vibes"] .kis-module-icon { --icon-position:36.443469% 58.925870%; }
+[data-panel="video"] .kis-module-icon { --icon-position:63.666301% 58.925870%; }
+[data-panel="york"] .kis-module-icon { --icon-position:91.328211% 58.925870%; }
+
+.kis-logo {
+  display:block; flex:none; width: min(12rem, 100%);
+  aspect-ratio:375 / 247;
+  background:url("kis-accueil-neon.png") 6.338028% 8.728180% / 289.333333% 587.044534% no-repeat;
+}
+nav[aria-label="Modules"] {
+  position:relative; display:block; width:min(100%,36rem); aspect-ratio:1;
+  margin:1rem auto; background:#0d192b; border-radius:1rem; color:#fff;
+}
+nav[aria-label="Modules"]::before {
+  content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:32%; aspect-ratio:375 / 247;
+  background:url("kis-accueil-neon.png") 6.338028% 8.728180% / 289.333333% 587.044534% no-repeat;
+}
+nav[aria-label="Modules"] button:nth-child(n) {
+  position:absolute; transform:translate(-50%,-50%); width:23%; height:23%;
+  min-height:44px; min-width:44px; justify-content:center; flex-direction:column;
+  gap:0; padding:2px; border-radius:50%; background:#10233b; color:#fff;
+  border:1.5px solid var(--ring); box-shadow:none; text-align:center;
+  font-size:clamp(.75rem,2.4vw,1rem); line-height:1.1;
+}
+nav [data-panel="social"]{left:50%;top:12%;--ring:#f3d45a;}
+nav [data-panel="pulse"]{left:77%;top:23%;--ring:#75baff;}
+nav [data-panel="moments"]{left:88%;top:50%;--ring:#ff838a;}
+nav [data-panel="discussions"]{left:77%;top:77%;--ring:#f3d45a;}
+nav [data-panel="flash"]{left:50%;top:88%;--ring:#75baff;}
+nav [data-panel="vibes"]{left:23%;top:77%;--ring:#ff838a;}
+nav [data-panel="video"]{left:12%;top:50%;--ring:#f3d45a;}
+nav [data-panel="york"]{left:23%;top:23%;--ring:#75baff;}
+body.large nav[aria-label="Modules"] {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); aspect-ratio:auto;
+  gap:.5rem; padding:.5rem; box-sizing:border-box;
+}
+body.large nav[aria-label="Modules"]::before{display:none;}
+body.large nav[aria-label="Modules"] button:nth-child(n) {
+  position:static; transform:none; width:auto; height:auto; min-height:64px;
+  border-radius:.75rem; font-size:1rem;
+}
+@media (max-width: 420px) {
+  nav[aria-label="Modules"], body.large nav[aria-label="Modules"] {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); aspect-ratio:auto;
+    gap:.6rem; padding:.5rem; box-sizing:border-box;
+  }
+  nav[aria-label="Modules"]::before {display:none;}
+  nav[aria-label="Modules"] button:nth-child(n) {
+    position:static; transform:none; width:auto; height:auto; min-height:64px;
+    border-radius:.75rem; font-size:1rem;
+  }
+}
+</style></head><body><main><header class="kis-brand"><span class="kis-logo" aria-hidden="true"></span><h1>KIS Social Studio</h1><p>Signature Kisangani Excellence</p><button id="settings">⚙ Paramètres</button></header><small>La messagerie nécessite le serveur KIS et un contact approuvé.</small><nav aria-label="Modules"><button type="button" data-panel="social" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>Kis Social</button><button type="button" data-panel="moments" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>Kis Life</button>
+<button type="button" data-panel="pulse" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>KIS Pulse</button>
+<button type="button" data-panel="video" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>Kis Talk</button>
+<button type="button" data-panel="flash" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>KIS Flash</button>
+<button type="button" data-panel="vibes" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>Kis Kif</button>
+<button type="button" data-panel="discussions" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>Kis Uni</button>
+<button type="button" data-panel="york" aria-pressed="false"><span class="kis-module-icon" aria-hidden="true"></span>Kis York</button></nav>
 <section id="panel" aria-labelledby="heading"><h2 id="heading" tabindex="-1">Accueil</h2><p id="description">Choisissez un module.</p><p id="module-mode"></p><p><a id="module-action" hidden></a></p><button type="button" id="return-to-modules" hidden>Retour aux modules</button></section><section id="preferences" hidden><h2>Paramètres</h2><label><input type="checkbox" id="large"> Texte agrandi</label><label><input type="checkbox" id="classic"> Texte classique</label>
 <label for="theme">Apparence</label>
 <select id="theme"><option value="system">Système</option><option value="light">Claire</option><option value="dark">Sombre</option></select>
