@@ -51,6 +51,9 @@ jobs:
           bash ./gradlew --no-daemon :app:assembleDebug :app:bundleRelease
           test -s app/build/outputs/apk/debug/app-debug.apk
           test -s app/build/outputs/bundle/release/app-release.aab
+          unzip -tq app/build/outputs/apk/debug/app-debug.apk
+          unzip -tq app/build/outputs/bundle/release/app-release.aab
+          sha256sum app/build/outputs/apk/debug/app-debug.apk app/build/outputs/bundle/release/app-release.aab
 
   ios:
     if: >-
