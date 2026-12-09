@@ -481,13 +481,19 @@ function showAccount(account) {
   el('social-text').value = '';
   el('social-audience').value = 'self';
   el('social-session').hidden = !signedIn;
-  if (!signedIn) el('social-status').textContent = 'Connectez-vous pour utiliser le fil.';
+  el('social-status').textContent = signedIn ? '' : 'Connectez-vous pour utiliser le fil.';
   if (!ipadPreview && signedIn && currentModule === 'social') void refreshSocial();
   el('message-notice').textContent = '';
   cancelYork();
   resetPersonalSession();
   closeMedia();
   pendingCall = null;
+  el('call-status').textContent = '';
+  for (const id of ['accept-call', 'decline-call', 'older-messages']) el(id).hidden = true;
+  el('older-messages').dataset.before = '';
+  for (const id of ['call-audio', 'call-video', 'read-thread', 'block-peer', 'message-text', 'send-message']) {
+    el(id).disabled = true;
+  }
   renderSafety(account?.safety);
   el('account-form').hidden = signedIn;
   el('account-session').hidden = !signedIn;
