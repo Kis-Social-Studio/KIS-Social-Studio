@@ -1,0 +1,26 @@
+name: MASTER 360 - Core tests
+on:
+  push:
+    paths:
+      - 'shared/**'
+      - 'tests/master360.test.mjs'
+      - '.github/workflows/master360.yml'
+  pull_request:
+    paths:
+      - 'shared/**'
+      - 'tests/master360.test.mjs'
+      - '.github/workflows/master360.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check shared/master360.mjs
+      - run: node --test tests/master360.test.mjs
